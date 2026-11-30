@@ -233,16 +233,21 @@ html, body {
 }
 
 .pc-tooltip {
-    max-width: 240px;
+    max-width: 320px;
     white-space: normal;
     font-size: 9.5px;
-    line-height: 1.15;
-    background: rgba(255, 251, 235, 0.88);
+    line-height: 1.2;
+    background: rgba(255, 251, 235, 0.94);
     border: 1px solid #d97706;
     color: #78350f;
-    padding: 1px 4px;
+    padding: 2px 5px;
     border-radius: 3px;
 }
+
+/* Control inteligente de etiquetas según nivel de zoom para evitar saturación */
+#map.hide-cgl-labels .cgl-label { display: none !important; }
+#map.hide-pc-labels .pc-tooltip { display: none !important; }
+#map.hide-nuc-labels .nucleo-label { display: none !important; }
 
 .cgl-label {
     background: rgba(255, 255, 255, 0.85);

@@ -19,12 +19,25 @@
         'Z0': 'El Depósito',
         'Z1': 'Valle de Bravo',
         'Z2': 'Temascaltepec',
-        'Z3': 'Luvianos',
+        'Z3': 'Villa Luvianos',
         'Z4': 'Tejupilco',
         'Z5': 'Amatepec',
         'Z6': 'Sultepec',
         'Z7': 'Tenancingo',
         'Z8': 'Amecameca',
+    };
+
+    // Coordenadas oficiales de cada campamento por Zona (para rutas exactas en Google Maps)
+    const ZONA_CAMP_COORDS = {
+        'Z0': { lat: 19.54916, lon: -100.11777 }, // El Depósito, San José del Rincón
+        'Z1': { lat: 19.19500, lon: -100.13100 }, // Valle de Bravo
+        'Z2': { lat: 19.04420, lon: -100.04420 }, // Temascaltepec
+        'Z3': { lat: 18.92097, lon: -100.29608 }, // Villa Luvianos (cabecera oficial INEGI)
+        'Z4': { lat: 18.90560, lon: -100.15280 }, // Tejupilco
+        'Z5': { lat: 18.68170, lon: -100.18690 }, // Amatepec
+        'Z6': { lat: 18.85920, lon: -99.96560 },  // Sultepec
+        'Z7': { lat: 18.96140, lon: -99.59190 },  // Tenancingo
+        'Z8': { lat: 19.12420, lon: -98.76640 },  // Amecameca
     };
 
     function getZonaColor(z) {
@@ -95,8 +108,20 @@
         }
     };
 
-    let currentBaseKey = 'topo';
+    // Siempre iniciar con mapa base Satélite
+    let currentBaseKey = 'satelite';
     baseLayers[currentBaseKey].layer.addTo(map);
+
+    // Control inteligente de etiquetas por zoom (para no saturar el visor al alejar)
+    function updateLabelVisibility() {
+        const z = map.getZoom();
+        const el = map.getContainer();
+        el.classList.toggle('hide-cgl-labels', z < 11);
+        el.classList.toggle('hide-nuc-labels', z < 11);
+        el.classList.toggle('hide-pc-labels', z < 12);
+    }
+    map.on('zoomend', updateLabelVisibility);
+    updateLabelVisibility();
 
     const basePanel = document.getElementById('base-panel');
     Object.entries(baseLayers).forEach(([key, obj]) => {
@@ -171,9 +196,8 @@
                     lyr.on('click', () => {
                         const dstLat = (p.Y_PC && p.Y_PC !== 0) ? p.Y_PC : p.Y_CGL;
                         const dstLon = (p.X_PC && p.X_PC !== 0) ? p.X_PC : p.X_CGL;
-                        const campCoord = campCoordsByName[p.CAMPAMENTO] || BASE_ORIGIN;
+                        const campCoord = ZONA_CAMP_COORDS[p.ZONA] || BASE_ORIGIN;
                         const gmCamp = `https://www.google.com/maps/dir/?api=1&origin=${campCoord.lat},${campCoord.lon}&destination=${dstLat},${dstLon}&travelmode=driving`;
-                        const gmBase = `https://www.google.com/maps/dir/?api=1&origin=${BASE_ORIGIN.lat},${BASE_ORIGIN.lon}&destination=${dstLat},${dstLon}&travelmode=driving`;
                         const svUrl  = streetViewUrl(dstLat, dstLon);
                         const datHtml = (p.DATUM_PC && p.DATUM_PC.includes('NAD27'))
                             ? `<span class="badge-nad">${p.DATUM_PC} (¡revisar!)</span>`
@@ -185,7 +209,7 @@
                             </div>
                             <table class="info-table mb-2">
                                 <tr><td>Zona / Brigada</td><td><span style="display:inline-block;width:10px;height:10px;background:${getZonaColor(p.ZONA)};border-radius:2px;margin-right:4px;"></span><strong>${p.ZONA}</strong> — ${p.BRIGADA} (Día ${p.DIA_BRIG})</td></tr>
-                                <tr><td>Campamento</td><td>${p.CAMPAMENTO}</td></tr>
+                                <tr><td>Campamento</td><td>${ZONA_SHORT_NAMES[p.ZONA] || p.CAMPAMENTO}</td></tr>
                                 <tr><td>Núcleo Agrario</td><td>${p.NOM_NUC} (${p.REQ_PERM})</td></tr>
                                 <tr><td>Formación</td><td>${p.FOR_FOREST}</td></tr>
                                 <tr><td>Mediciones / Sitios</td><td>${p.NUM_MUEST} ciclos | Último: ${p.SITIOS_ULT}/4 sitios</td></tr>
@@ -195,13 +219,11 @@
                                 <tr><td>Paraje</td><td>${p.PARAJE || 'N/D'}</td></tr>
                                 <tr><td>Descripción PC</td><td>${p.DESC_PC || 'N/D'}</td></tr>
                                 <tr><td>Dist. Campamento</td><td>${p.KM_CAMP} km ida (${p.MIN_CAMP} min) | Costo: $${p.COSTO_CP}</td></tr>
-                                <tr><td>Dist. El Depósito</td><td>${p.KM_BASE} km ida (${p.MIN_BASE} min)</td></tr>
                                 <tr><td>Alertas</td><td>${p.COND_ESP || 'Ninguna'}</td></tr>
                             </table>
                             <div class="d-grid gap-1">
-                                <a href="${gmCamp}" target="_blank" class="btn btn-sm btn-success fw-semibold">🧭 Ruta Google Maps (desde Campamento)</a>
+                                <a href="${gmCamp}" target="_blank" class="btn btn-sm btn-success fw-semibold">🧭 Ruta Google Maps (desde ${ZONA_SHORT_NAMES[p.ZONA] || p.CAMPAMENTO})</a>
                                 <a href="${svUrl}" target="_blank" class="btn btn-sm btn-warning fw-semibold text-dark">🧍 Ver Punto de Control en Street View</a>
-                                <a href="${gmBase}" target="_blank" class="btn btn-sm btn-outline-secondary">🚗 Ruta Google Maps (desde El Depósito)</a>
                             </div>`;
                         showInfo(`Conglomerado ${p.ID_CGL}`, html);
                     });
@@ -299,18 +321,19 @@
                 onEachFeature: (feat, lyr) => {
                     const p = feat.properties;
                     const [lon, lat] = feat.geometry.coordinates;
-                    const descShort = (p.DESC_PC || p.PARAJE || 'Sin descripción').slice(0, 65);
-                    // Etiqueta permanente visible en el mapa con ID y descripción del PC
-                    lyr.bindTooltip(`<b>PC ${p.ID_CGL}</b>: ${descShort}`, { permanent: true, direction: 'right', offset: [6, 0], className: 'pc-tooltip' });
+                    const descFull = (p.DESC_PC || p.PARAJE || 'Sin descripción');
+                    // Etiqueta permanente con la Descripción PC completa (visible al acercarse z>=12)
+                    lyr.bindTooltip(`<b>PC ${p.ID_CGL}</b>: ${descFull}`, { permanent: true, direction: 'right', offset: [6, 0], className: 'pc-tooltip' });
                     const svUrl = streetViewUrl(lat, lon);
-                    const gmUrl = `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
+                    const campCoord = ZONA_CAMP_COORDS[p.ZONA] || BASE_ORIGIN;
+                    const gmCampUrl = `https://www.google.com/maps/dir/?api=1&origin=${campCoord.lat},${campCoord.lon}&destination=${lat},${lon}&travelmode=driving`;
                     lyr.on('click', () => {
                         const datHtml = (p.DATUM_PC && p.DATUM_PC.includes('NAD27'))
                             ? `<span class="badge-nad">${p.DATUM_PC}</span>` : (p.DATUM_PC || 'N/D');
                         showInfo(`Punto de Control — CGL ${p.ID_CGL}`, `
                             <table class="info-table mb-2">
                                 <tr><td>Ciclo / Datum</td><td>Ciclo ${p.CICLO_PC} | ${datHtml}</td></tr>
-                                <tr><td>Municipio / Zona</td><td>${p.MUNICIPIO} (${p.ZONA} — ${p.CAMPAMENTO})</td></tr>
+                                <tr><td>Municipio / Zona</td><td>${p.MUNICIPIO} (${p.ZONA} — ${ZONA_SHORT_NAMES[p.ZONA] || p.CAMPAMENTO})</td></tr>
                                 <tr><td>Paraje</td><td><strong>${p.PARAJE || 'N/D'}</strong></td></tr>
                                 <tr><td>Descripción PC</td><td>${p.DESC_PC || 'Sin descripción registrada'}</td></tr>
                                 <tr><td>Accesibilidad / Vía</td><td>${p.ACCESIB} / ${p.TIPO_VIA}</td></tr>
@@ -318,8 +341,8 @@
                                 <tr><td>Coordenadas PC</td><td>${lat.toFixed(5)}, ${lon.toFixed(5)}</td></tr>
                             </table>
                             <div class="d-grid gap-1">
+                                <a href="${gmCampUrl}" target="_blank" class="btn btn-sm btn-success fw-semibold">🧭 Ruta Google Maps (desde ${ZONA_SHORT_NAMES[p.ZONA] || p.CAMPAMENTO})</a>
                                 <a href="${svUrl}" target="_blank" class="btn btn-sm btn-warning fw-semibold text-dark">🧍 Abrir en Google Street View</a>
-                                <a href="${gmUrl}" target="_blank" class="btn btn-sm btn-success fw-semibold">📍 Abrir ubicación en Google Maps</a>
                             </div>`);
                     });
                 }
@@ -468,13 +491,6 @@
             if (b.isValid()) map.fitBounds(b.pad(0.1));
         }
     });
-    document.getElementById('ctx-download-shp').addEventListener('click', () => {
-        ctxMenu.style.display = 'none';
-        if (ctxTargetDef) {
-            const a = document.createElement('a');
-            a.href = ctxTargetDef.zip; a.download = ''; a.click();
-        }
-    });
     document.addEventListener('click', () => { ctxMenu.style.display = 'none'; });
 
     async function initLayers() {
@@ -489,10 +505,7 @@
             row.className = 'layer-row';
             row.title = 'Clic derecho para abrir tabla de atributos';
             row.innerHTML = `<label><input type="checkbox" id="chk-${def.key}" ${def.visible ? 'checked' : ''}><span>${def.label}</span></label>
-                             <div class="d-flex gap-1">
-                               <button type="button" class="btn-dl-shp btn-open-tbl" title="Abrir tabla de atributos">📋</button>
-                               <a href="${def.zip}" download class="btn-dl-shp" title="Descargar Shapefile (.zip)">SHP</a>
-                             </div>`;
+                             <button type="button" class="btn-dl-shp btn-open-tbl" title="Abrir tabla de atributos">📋</button>`;
             overlayPanel.appendChild(row);
             const chk = row.querySelector('input');
             layerCheckboxes[def.key] = chk;
