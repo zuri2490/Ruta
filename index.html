@@ -66,20 +66,25 @@
 
         <!-- Leyenda rápida -->
         <section class="card visor-card mb-2">
-            <div class="card-header text-white py-1 px-2 header-light">🎨 Simbología de Rutas y Dificultad</div>
-            <div class="card-body p-2 small" style="font-size:0.76rem;">
-                <div class="mb-1 fw-semibold text-muted">Rutas Unidas:</div>
-                <div class="legend-row"><span class="line-swatch" style="background:#1d4ed8;"></span> INEGI RNC 2025 (123 rutas)</div>
-                <div class="legend-row"><span class="line-swatch" style="background:#dc2626;"></span> Complemento ORS / OSM (306 tramos)</div>
-                <div class="legend-row"><span class="line-swatch dashed" style="border-color:#f97316;"></span> Terracería Digitalizada (29 tramos)</div>
+            <div class="card-header text-white py-1 px-2 header-light">🎨 Simbología de Zonas y Rutas</div>
+            <div class="card-body p-2 small" style="font-size:0.75rem;">
+                <div class="mb-1 fw-semibold text-muted">Carreteras y Rutas:</div>
+                <div class="legend-row"><span class="line-swatch" style="background:#dc2626;"></span> Carretera INEGI RNC 2025 (123)</div>
+                <div class="legend-row"><span class="line-swatch dashed" style="border-color:#991b1b;"></span> Complemento ORS / OSM (306)</div>
+                <div class="legend-row"><span class="line-swatch dashed" style="border-color:#f97316;"></span> Terracería Digitalizada (29)</div>
                 <div class="legend-row"><span class="line-swatch" style="background:#7e22ce; height:4px;"></span> Circuito Troncal (751.9 km)</div>
                 <hr class="my-1">
-                <div class="mb-1 fw-semibold text-muted">Dificultad Conglomerados:</div>
-                <div class="d-flex flex-wrap gap-2">
-                    <span><span class="dot-swatch" style="background:#dc2626;"></span>Crítica (6)</span>
-                    <span><span class="dot-swatch" style="background:#f97316;"></span>Alta (17)</span>
-                    <span><span class="dot-swatch" style="background:#eab308;"></span>Media (61)</span>
-                    <span><span class="dot-swatch" style="background:#16a34a;"></span>Baja (39)</span>
+                <div class="mb-1 fw-semibold text-muted">▲ Conglomerados por Zona / Campamento:</div>
+                <div class="zona-legend-grid">
+                    <span><b style="color:#e11d48;">▲</b> Z0 El Depósito</span>
+                    <span><b style="color:#2563eb;">▲</b> Z1 Valle de Bravo</span>
+                    <span><b style="color:#059669;">▲</b> Z2 Temascaltepec</span>
+                    <span><b style="color:#d97706;">▲</b> Z3 Luvianos</span>
+                    <span><b style="color:#7c3aed;">▲</b> Z4 Tejupilco</span>
+                    <span><b style="color:#0891b2;">▲</b> Z5 Amatepec</span>
+                    <span><b style="color:#ea580c;">▲</b> Z6 Sultepec</span>
+                    <span><b style="color:#65a30d;">▲</b> Z7 Tenancingo</span>
+                    <span><b style="color:#db2777;">▲</b> Z8 Amecameca</span>
                 </div>
             </div>
         </section>
@@ -125,6 +130,6 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
 <script src="https://unpkg.com/shpjs@latest/dist/shp.js"></script>
-<script src="js/app.js?v=1"></script>
+<script src="js/app.js?v=2"></script>
 </body>
 </html>

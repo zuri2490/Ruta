@@ -214,6 +214,30 @@ html, body {
 .badge-baja { background: #16a34a; color: #fff; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
 .badge-nad  { background: #fef08a; color: #854d0e; border: 1px solid #eab308; padding: 1px 5px; border-radius: 4px; font-weight: 700; }
 
+.zona-legend-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 6px;
+    font-size: 0.72rem;
+}
+
+.nucleo-label {
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid #15803d;
+    border-radius: 3px;
+    color: #14532d;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 4px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+
+.pc-tooltip {
+    max-width: 260px;
+    white-space: normal;
+    font-size: 11px;
+}
+
 @media (max-width: 768px) {
     .visor-sidebar {
         position: absolute;
