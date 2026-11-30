@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="es">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,54 +10,74 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css">
     <link rel="stylesheet" href="css/style.css?v=1">
 </head>
+
 <body>
 
-<nav class="navbar navbar-dark visor-nav">
-    <div class="container-fluid d-flex align-items-center justify-content-between">
-        <div class="d-flex align-items-center gap-2">
-            <button class="btn btn-sm btn-outline-light d-md-none" id="btn-toggle-sidebar" title="Menú">☰</button>
-            <span class="navbar-brand mb-0 fw-bold">🌲 Geoportal Planeación INFyS 2026 — Estado de México</span>
+    <nav class="navbar navbar-dark visor-nav">
+        <div class="container-fluid d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-sm btn-outline-light d-md-none" id="btn-toggle-sidebar" title="Menú">☰</button>
+                <span class="navbar-brand mb-0 fw-bold">🌲 Geoportal Planeación INFyS 2026 — Estado de México</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="text-light small d-none d-lg-inline">Base: El Depósito, San José del Rincón | RNC 2025 +
+                    ORS + Terracerías</span>
+                <a href="data/Planeacion_INFyS_2026_EdoMex_RNC2025.xlsx" download
+                    class="btn btn-sm btn-warning fw-semibold py-0 px-2" style="font-size:0.78rem;">📊 Descargar
+                    Excel</a>
+            </div>
         </div>
-        <div class="d-flex align-items-center gap-2">
-            <span class="text-light small d-none d-lg-inline">Base: El Depósito, San José del Rincón | RNC 2025 + ORS + Terracerías</span>
-            <a href="data/Planeacion_INFyS_2026_EdoMex_RNC2025.xlsx" download class="btn btn-sm btn-warning fw-semibold py-0 px-2" style="font-size:0.78rem;">📊 Descargar Excel</a>
-        </div>
-    </div>
-</nav>
+    </nav>
 
-<div class="visor-container">
-    <aside class="visor-sidebar" id="sidebar">
-        <!-- KPIs de Planeación -->
-        <section class="card visor-card mb-2">
-            <div class="card-header text-white py-1 px-2 d-flex justify-content-between align-items-center header-dark">
-                <span>📊 Resumen Operativo (123 CGL)</span>
-                <button class="btn btn-xs btn-outline-light py-0 px-1" id="btn-center-all" title="Centrar todo el Estado de México" style="font-size:0.72rem;">🎯 Centrar</button>
-            </div>
-            <div class="card-body p-2">
-                <div class="kpi-grid">
-                    <div class="kpi-box"><div class="kpi-val">9,946 km</div><div class="kpi-lbl">Unido + Troncal (I/V)</div></div>
-                    <div class="kpi-box"><div class="kpi-val">1,243 L</div><div class="kpi-lbl">Combustible (8 km/L)</div></div>
-                    <div class="kpi-box"><div class="kpi-val">$30,461</div><div class="kpi-lbl">Gasolina + $2,114 Peaje</div></div>
-                    <div class="kpi-box kpi-save"><div class="kpi-val">-78%</div><div class="kpi-lbl">Ahorro con 8 Camp.</div></div>
+    <div class="visor-container">
+        <aside class="visor-sidebar" id="sidebar">
+            <!-- KPIs de Planeación -->
+            <section class="card visor-card mb-2">
+                <div
+                    class="card-header text-white py-1 px-2 d-flex justify-content-between align-items-center header-dark">
+                    <span>📊 Resumen Operativo (123 CGL)</span>
+                    <button class="btn btn-xs btn-outline-light py-0 px-1" id="btn-center-all"
+                        title="Centrar todo el Estado de México" style="font-size:0.72rem;">🎯 Centrar</button>
                 </div>
-            </div>
-        </section>
+                <div class="card-body p-2">
+                    <div class="kpi-grid">
+                        <div class="kpi-box">
+                            <div class="kpi-val">9,946 km</div>
+                            <div class="kpi-lbl">Unido + Troncal (I/V)</div>
+                        </div>
+                        <div class="kpi-box">
+                            <div class="kpi-val">1,243 L</div>
+                            <div class="kpi-lbl">Combustible (8 km/L)</div>
+                        </div>
+                        <div class="kpi-box">
+                            <div class="kpi-val">$30,461</div>
+                            <div class="kpi-lbl">Gasolina + $2,114 Peaje</div>
+                        </div>
+                        <div class="kpi-box kpi-save">
+                            <div class="kpi-val">-78%</div>
+                            <div class="kpi-lbl">Ahorro con 8 Camp.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-        <!-- Buscador -->
-        <section class="card visor-card mb-2" style="overflow: visible;">
-            <div class="card-header text-white py-1 px-2 header-dark">🔍 Búsqueda (ID, Municipio, Núcleo, Paraje)</div>
-            <div class="card-body p-2 position-relative">
-                <input id="search-input" type="text" class="form-control form-control-sm" placeholder="Ej: 64644, Amatepec, Temascaltepec, Jalpa..." autocomplete="off">
-                <div id="autocomplete" class="autocomplete-list"></div>
-                <div class="mt-2 d-flex align-items-center gap-1 flex-wrap">
-                    <span class="small fw-semibold text-muted" style="font-size:0.73rem;">Brigada:</span>
-                    <button class="btn btn-xs btn-success btn-brig active" data-brig="ALL">Todas (123)</button>
-                    <button class="btn btn-xs btn-outline-primary btn-brig" data-brig="Brigada 1">B1 (42)</button>
-                    <button class="btn btn-xs btn-outline-warning btn-brig" data-brig="Brigada 2">B2 (38)</button>
-                    <button class="btn btn-xs btn-outline-success btn-brig" data-brig="Brigada 3">B3 (43)</button>
+            <!-- Buscador -->
+            <section class="card visor-card mb-2" style="overflow: visible;">
+                <div class="card-header text-white py-1 px-2 header-dark">🔍 Búsqueda (ID, Municipio, Núcleo, Paraje)
                 </div>
-            </div>
-        </section>
+                <div class="card-body p-2 position-relative">
+                    <input id="search-input" type="text" class="form-control form-control-sm"
+                        placeholder="Ej: 64644, Amatepec, Temascaltepec, Jalpa..." autocomplete="off">
+                    <div id="autocomplete" class="autocomplete-list"></div>
+                    <div class="mt-2 d-flex align-items-center gap-1 flex-wrap">
+                        <span class="small fw-semibold text-muted" style="font-size:0.73rem;">Brigada:</span>
+                        <button class="btn btn-xs btn-success btn-brig active" data-brig="ALL">Todas (123)</button>
+                        <button class="btn btn-xs btn-outline-primary btn-brig" data-brig="Brigada 1">B1 (42)</button>
+                        <button class="btn btn-xs btn-outline-warning btn-brig" data-brig="Brigada 2">B2 (38)</button>
+                        <button class="btn btn-xs btn-outline-success btn-brig" data-brig="Brigada 3">B3 (43)</button>
+                    </div>
+                </div>
+            </section>
 
         <!-- Capas Vectoriales -->
         <section class="card visor-card mb-2">
@@ -64,68 +85,77 @@
             <div class="card-body p-2" id="overlay-panel"></div>
         </section>
 
-        <!-- Leyenda rápida -->
-        <section class="card visor-card mb-2">
-            <div class="card-header text-white py-1 px-2 header-light">🎨 Simbología de Zonas y Rutas</div>
-            <div class="card-body p-2 small" style="font-size:0.75rem;">
-                <div class="mb-1 fw-semibold text-muted">Carreteras y Rutas:</div>
-                <div class="legend-row"><span class="line-swatch" style="background:#dc2626;"></span> Carretera INEGI RNC 2025 (123)</div>
-                <div class="legend-row"><span class="line-swatch dashed" style="border-color:#991b1b;"></span> Complemento ORS / OSM (306)</div>
-                <div class="legend-row"><span class="line-swatch dashed" style="border-color:#f97316;"></span> Terracería Digitalizada (29)</div>
-                <div class="legend-row"><span class="line-swatch" style="background:#7e22ce; height:4px;"></span> Circuito Troncal (751.9 km)</div>
-                <hr class="my-1">
-                <div class="mb-1 fw-semibold text-muted">▲ Conglomerados por Zona / Campamento:</div>
-                <div class="zona-legend-grid">
-                    <span><b style="color:#e11d48;">▲</b> Z0 El Depósito</span>
-                    <span><b style="color:#2563eb;">▲</b> Z1 Valle de Bravo</span>
-                    <span><b style="color:#059669;">▲</b> Z2 Temascaltepec</span>
-                    <span><b style="color:#d97706;">▲</b> Z3 Luvianos</span>
-                    <span><b style="color:#7c3aed;">▲</b> Z4 Tejupilco</span>
-                    <span><b style="color:#0891b2;">▲</b> Z5 Amatepec</span>
-                    <span><b style="color:#ea580c;">▲</b> Z6 Sultepec</span>
-                    <span><b style="color:#65a30d;">▲</b> Z7 Tenancingo</span>
-                    <span><b style="color:#db2777;">▲</b> Z8 Amecameca</span>
+            <!-- Leyenda rápida -->
+            <section class="card visor-card mb-2">
+                <div class="card-header text-white py-1 px-2 header-light">🎨 Simbología de Zonas y Rutas</div>
+                <div class="card-body p-2 small" style="font-size:0.75rem;">
+                    <div class="mb-1 fw-semibold text-muted">Carreteras y Rutas:</div>
+                    <div class="legend-row"><span class="line-swatch" style="background:#dc2626;"></span> Carretera
+                        INEGI RNC 2025 (123)</div>
+                    <div class="legend-row"><span class="line-swatch dashed" style="border-color:#991b1b;"></span>
+                        Complemento ORS / OSM (306)</div>
+                    <div class="legend-row"><span class="line-swatch dashed" style="border-color:#f97316;"></span>
+                        Terracería Digitalizada (29)</div>
+                    <div class="legend-row"><span class="line-swatch" style="background:#7e22ce; height:4px;"></span>
+                        Circuito Troncal (751.9 km)</div>
+                    <hr class="my-1">
+                    <div class="mb-1 fw-semibold text-muted">▲ Conglomerados por Zona / Campamento:</div>
+                    <div class="zona-legend-grid">
+                        <span><b style="color:#e11d48;">▲</b> Z0 El Depósito</span>
+                        <span><b style="color:#2563eb;">▲</b> Z1 Valle de Bravo</span>
+                        <span><b style="color:#059669;">▲</b> Z2 Temascaltepec</span>
+                        <span><b style="color:#d97706;">▲</b> Z3 Luvianos</span>
+                        <span><b style="color:#7c3aed;">▲</b> Z4 Tejupilco</span>
+                        <span><b style="color:#0891b2;">▲</b> Z5 Amatepec</span>
+                        <span><b style="color:#ea580c;">▲</b> Z6 Sultepec</span>
+                        <span><b style="color:#65a30d;">▲</b> Z7 Tenancingo</span>
+                        <span><b style="color:#db2777;">▲</b> Z8 Amecameca</span>
+                    </div>
                 </div>
-            </div>
-        </section>
+            </section>
 
-        <!-- Mapas Base -->
-        <section class="card visor-card mb-2">
-            <div class="card-header text-white py-1 px-2 header-med">🛰️ Mapa Base</div>
-            <div class="card-body p-2" id="base-panel"></div>
-        </section>
+            <!-- Mapas Base -->
+            <section class="card visor-card mb-2">
+                <div class="card-header text-white py-1 px-2 header-med">🛰️ Mapa Base</div>
+                <div class="card-body p-2" id="base-panel"></div>
+            </section>
 
-        <!-- Herramientas GIS -->
-        <section class="card visor-card mb-2">
-            <div class="card-header text-white py-1 px-2 header-dark">🛠️ Herramientas GIS de Campo</div>
-            <div class="card-body p-2">
-                <div class="d-flex gap-1 mb-1">
-                    <button class="btn btn-sm btn-outline-success w-50 py-1 px-1 fw-semibold" id="btn-upload-file" style="font-size:0.75rem;">📁 Subir SHP/KML</button>
-                    <button class="btn btn-sm btn-outline-success w-50 py-1 px-1 fw-semibold" id="btn-gps" style="font-size:0.75rem;">🎯 Mi GPS</button>
-                    <input type="file" id="gis-file-input" accept=".geojson,.json,.kml,.zip" style="display:none;">
+            <!-- Herramientas GIS -->
+            <section class="card visor-card mb-2">
+                <div class="card-header text-white py-1 px-2 header-dark">🛠️ Herramientas GIS de Campo</div>
+                <div class="card-body p-2">
+                    <div class="d-flex gap-1 mb-1">
+                        <button class="btn btn-sm btn-outline-success w-50 py-1 px-1 fw-semibold" id="btn-upload-file"
+                            style="font-size:0.75rem;">📁 Subir SHP/KML</button>
+                        <button class="btn btn-sm btn-outline-success w-50 py-1 px-1 fw-semibold" id="btn-gps"
+                            style="font-size:0.75rem;">🎯 Mi GPS</button>
+                        <input type="file" id="gis-file-input" accept=".geojson,.json,.kml,.zip" style="display:none;">
+                    </div>
+                    <div class="d-flex gap-1 mb-1">
+                        <button class="btn btn-sm btn-outline-danger w-50 py-0 px-1 fw-semibold" id="btn-clear-draw"
+                            style="font-size:0.74rem;">🧹 Limpiar Dibujos</button>
+                        <button class="btn btn-sm btn-outline-primary w-50 py-0 px-1 fw-semibold" id="btn-export-draw"
+                            style="font-size:0.74rem;">💾 Exportar GeoJSON</button>
+                    </div>
+                    <div id="tool-status" class="text-muted" style="font-size:0.71rem;">Usa la barra superior izquierda
+                        del mapa para dibujar puntos, líneas o polígonos.</div>
                 </div>
-                <div class="d-flex gap-1 mb-1">
-                    <button class="btn btn-sm btn-outline-danger w-50 py-0 px-1 fw-semibold" id="btn-clear-draw" style="font-size:0.74rem;">🧹 Limpiar Dibujos</button>
-                    <button class="btn btn-sm btn-outline-primary w-50 py-0 px-1 fw-semibold" id="btn-export-draw" style="font-size:0.74rem;">💾 Exportar GeoJSON</button>
-                </div>
-                <div id="tool-status" class="text-muted" style="font-size:0.71rem;">Usa la barra superior izquierda del mapa para dibujar puntos, líneas o polígonos.</div>
-            </div>
-        </section>
-    </aside>
+            </section>
+        </aside>
 
-    <main id="map" class="visor-map"></main>
-</div>
-
-<!-- Panel flotante de detalle del Conglomerado / Elemento -->
-<div id="info-panel" class="visor-info-panel" hidden>
-    <div class="card shadow-lg">
-        <div class="card-header text-white d-flex justify-content-between align-items-center py-1 px-2 header-dark">
-            <span id="info-title" class="fw-bold small">Detalle</span>
-            <button class="btn btn-sm btn-light py-0 px-2" id="close-info">✕</button>
-        </div>
-        <div class="card-body p-2 small" id="info-content"></div>
+        <main id="map" class="visor-map"></main>
     </div>
-</div>
+
+    <!-- Panel flotante de detalle del Conglomerado / Elemento -->
+    <div id="info-panel" class="visor-info-panel" hidden>
+        <div class="card shadow-lg">
+            <div class="card-header text-white d-flex justify-content-between align-items-center py-1 px-2 header-dark">
+                <span id="info-title" class="fw-bold small">Detalle</span>
+                <button class="btn btn-sm btn-light py-0 px-2" id="close-info">✕</button>
+            </div>
+            <div class="card-body p-2 small" id="info-content"></div>
+        </div>
+    </div>
 
 <!-- Menú contextual (clic derecho sobre capa) -->
 <div id="layer-context-menu" class="layer-ctx-menu" style="display:none;">
@@ -133,30 +163,34 @@
     <div class="ctx-item" id="ctx-zoom-layer">🎯 Acercar a la capa</div>
 </div>
 
-<!-- Panel inferior: Tabla de Atributos (estilo ArcGIS Pro / QGIS) -->
-<div id="attr-table-panel" class="attr-table-panel" hidden>
-    <div class="attr-table-header d-flex align-items-center justify-content-between px-2 py-1">
-        <div class="d-flex align-items-center gap-2">
-            <span id="attr-table-title" class="fw-bold small text-white">📋 Tabla de Atributos</span>
-            <span id="attr-table-count" class="badge bg-light text-dark" style="font-size:0.70rem;">0 filas</span>
+    <!-- Panel inferior: Tabla de Atributos (estilo ArcGIS Pro / QGIS) -->
+    <div id="attr-table-panel" class="attr-table-panel" hidden>
+        <div class="attr-table-header d-flex align-items-center justify-content-between px-2 py-1">
+            <div class="d-flex align-items-center gap-2">
+                <span id="attr-table-title" class="fw-bold small text-white">📋 Tabla de Atributos</span>
+                <span id="attr-table-count" class="badge bg-light text-dark" style="font-size:0.70rem;">0 filas</span>
+            </div>
+            <div class="d-flex align-items-center gap-1">
+                <input id="attr-table-filter" type="text" class="form-control form-control-sm py-0 px-2"
+                    placeholder="Filtrar tabla..." style="width:180px;font-size:0.75rem;height:24px;">
+                <button id="btn-export-csv" class="btn btn-xs btn-warning py-0 px-2 fw-semibold"
+                    style="font-size:0.72rem;">📥 CSV</button>
+                <button id="btn-close-table" class="btn btn-xs btn-light py-0 px-2 fw-bold"
+                    style="font-size:0.75rem;">✕</button>
+            </div>
         </div>
-        <div class="d-flex align-items-center gap-1">
-            <input id="attr-table-filter" type="text" class="form-control form-control-sm py-0 px-2" placeholder="Filtrar tabla..." style="width:180px;font-size:0.75rem;height:24px;">
-            <button id="btn-export-csv" class="btn btn-xs btn-warning py-0 px-2 fw-semibold" style="font-size:0.72rem;">📥 CSV</button>
-            <button id="btn-close-table" class="btn btn-xs btn-light py-0 px-2 fw-bold" style="font-size:0.75rem;">✕</button>
+        <div class="attr-table-body">
+            <table class="table table-sm table-hover table-bordered mb-0" id="attr-table">
+                <thead></thead>
+                <tbody></tbody>
+            </table>
         </div>
     </div>
-    <div class="attr-table-body">
-        <table class="table table-sm table-hover table-bordered mb-0" id="attr-table">
-            <thead></thead>
-            <tbody></tbody>
-        </table>
-    </div>
-</div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
 <script src="https://unpkg.com/shpjs@latest/dist/shp.js"></script>
 <script src="js/app.js?v=4"></script>
 </body>
+
 </html>
