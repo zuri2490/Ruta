@@ -233,9 +233,105 @@ html, body {
 }
 
 .pc-tooltip {
-    max-width: 260px;
+    max-width: 240px;
     white-space: normal;
-    font-size: 11px;
+    font-size: 9.5px;
+    line-height: 1.15;
+    background: rgba(255, 251, 235, 0.88);
+    border: 1px solid #d97706;
+    color: #78350f;
+    padding: 1px 4px;
+    border-radius: 3px;
+}
+
+.cgl-label {
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid #334155;
+    border-radius: 3px;
+    color: #0f172a;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 0px 3px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+
+.layer-ctx-menu {
+    position: fixed;
+    z-index: 3000;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+    min-width: 210px;
+    padding: 4px 0;
+    font-size: 0.80rem;
+}
+
+.ctx-item {
+    padding: 6px 12px;
+    cursor: pointer;
+    color: #1e293b;
+}
+
+.ctx-item:hover {
+    background: #d8f3dc;
+    color: #133c2e;
+    font-weight: 600;
+}
+
+.attr-table-panel {
+    position: fixed;
+    left: 340px;
+    right: 0;
+    bottom: 0;
+    height: 36vh;
+    min-height: 210px;
+    background: #ffffff;
+    border-top: 3px solid #1b4d3e;
+    box-shadow: 0 -4px 16px rgba(0,0,0,0.22);
+    z-index: 1500;
+    display: flex;
+    flex-direction: column;
+}
+
+.attr-table-panel[hidden] {
+    display: none !important;
+}
+
+.attr-table-header {
+    background: linear-gradient(135deg, #133c2e 0%, #1b4d3e 100%);
+    flex-shrink: 0;
+}
+
+.attr-table-body {
+    flex: 1;
+    overflow: auto;
+    font-size: 0.74rem;
+}
+
+.attr-table-body table thead th {
+    position: sticky;
+    top: 0;
+    background: #e2e8f0;
+    color: #0f172a;
+    font-weight: 700;
+    white-space: nowrap;
+    z-index: 2;
+}
+
+.attr-table-body table tbody tr {
+    cursor: pointer;
+}
+
+.attr-table-body table tbody td {
+    white-space: nowrap;
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@media (max-width: 768px) {
+    .attr-table-panel { left: 0; }
 }
 
 @media (max-width: 768px) {

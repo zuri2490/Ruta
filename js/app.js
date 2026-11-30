@@ -146,7 +146,6 @@
         { key: 'puntos_control',label: '📍 Puntos de Control + StreetView',url: 'data/puntos_control.geojson',   zip: 'data/descargas_shp/02_Puntos_Control_Full.zip', visible: false },
         { key: 'casetas',       label: '💲 Casetas de Peaje 2025 (80)',    url: 'data/casetas_2025.geojson',     zip: 'data/descargas_shp/12_Casetas_En_Rutas_RNC2025.zip', visible: false },
         { key: 'nucleos',       label: '🟩 Núcleos Agrarios (con etiqueta)',url: 'data/nucleos_agrarios.geojson',zip: 'data/descargas_shp/07_Nucleos_Agrarios_Con_CGL.zip', visible: false },
-        { key: 'isocronas',     label: '⏱️ Isócronas 30/60 min (ORS)',     url: 'data/isocronas_ors.geojson',    zip: 'data/descargas_shp/09_Isocronas_Campamentos_ORS.zip', visible: false },
     ];
 
     function buildLayer(key, gj) {
@@ -168,7 +167,7 @@
                 },
                 onEachFeature: (feat, lyr) => {
                     const p = feat.properties;
-                    lyr.bindTooltip(`▲ CGL ${p.ID_CGL} (${p.MUNICIPIO}) — ${p.ZONA} ${ZONA_SHORT_NAMES[p.ZONA] || ''}`, { direction: 'top' });
+                    lyr.bindTooltip(`${p.ID_CGL}`, { permanent: true, direction: 'right', offset: [6, 0], className: 'cgl-label' });
                     lyr.on('click', () => {
                         const dstLat = (p.Y_PC && p.Y_PC !== 0) ? p.Y_PC : p.Y_CGL;
                         const dstLon = (p.X_PC && p.X_PC !== 0) ? p.X_PC : p.X_CGL;
@@ -300,9 +299,9 @@
                 onEachFeature: (feat, lyr) => {
                     const p = feat.properties;
                     const [lon, lat] = feat.geometry.coordinates;
-                    const descShort = (p.DESC_PC || p.PARAJE || 'Sin descripción').slice(0, 85);
-                    // Etiqueta / tooltip con descripción del PC
-                    lyr.bindTooltip(`<b>PC ${p.ID_CGL}</b>: ${descShort}`, { direction: 'right', className: 'pc-tooltip' });
+                    const descShort = (p.DESC_PC || p.PARAJE || 'Sin descripción').slice(0, 65);
+                    // Etiqueta permanente visible en el mapa con ID y descripción del PC
+                    lyr.bindTooltip(`<b>PC ${p.ID_CGL}</b>: ${descShort}`, { permanent: true, direction: 'right', offset: [6, 0], className: 'pc-tooltip' });
                     const svUrl = streetViewUrl(lat, lon);
                     const gmUrl = `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
                     lyr.on('click', () => {
@@ -381,19 +380,132 @@
         }
     }
 
-    // Build Overlay Panel + Load Layers
+    // Build Overlay Panel + Right-Click Context Menu + Attribute Table
     const overlayPanel = document.getElementById('overlay-panel');
     const layerCheckboxes = {};
+    const ctxMenu = document.getElementById('layer-context-menu');
+    let ctxTargetDef = null;
+
+    // Attribute Table elements
+    const attrPanel = document.getElementById('attr-table-panel');
+    const attrTitle = document.getElementById('attr-table-title');
+    const attrCount = document.getElementById('attr-table-count');
+    const attrFilter = document.getElementById('attr-table-filter');
+    const attrThead = document.querySelector('#attr-table thead');
+    const attrTbody = document.querySelector('#attr-table tbody');
+    let currentTableRows = [];
+    let currentTableCols = [];
+    let currentTableKey = null;
+
+    function openAttributeTable(def) {
+        const gj = rawData[def.key];
+        if (!gj || !gj.features || !gj.features.length) return;
+        currentTableKey = def.key;
+        currentTableRows = gj.features;
+        currentTableCols = Object.keys(gj.features[0].properties || {});
+        attrTitle.textContent = `📋 Tabla de Atributos — ${def.label}`;
+        attrFilter.value = '';
+        renderAttributeTable('');
+        attrPanel.hidden = false;
+    }
+
+    function renderAttributeTable(query) {
+        const q = (query || '').trim().toLowerCase();
+        const filtered = q
+            ? currentTableRows.filter(f => Object.values(f.properties || {}).some(v => String(v ?? '').toLowerCase().includes(q)))
+            : currentTableRows;
+        attrCount.textContent = `${filtered.length} de ${currentTableRows.length} filas`;
+        attrThead.innerHTML = '<tr>' + currentTableCols.map(c => `<th>${c}</th>`).join('') + '</tr>';
+        attrTbody.innerHTML = filtered.slice(0, 500).map((f, idx) => {
+            const tds = currentTableCols.map(c => {
+                const v = f.properties[c];
+                const s = (v === null || v === undefined) ? '' : String(v);
+                return `<td title="${s.replace(/"/g, '&quot;')}">${s}</td>`;
+            }).join('');
+            return `<tr data-fidx="${idx}">${tds}</tr>`;
+        }).join('');
+
+        // Click row -> zoom to feature on map
+        attrTbody.querySelectorAll('tr').forEach((tr, i) => {
+            tr.addEventListener('click', () => {
+                const feat = filtered[i];
+                if (!feat || !feat.geometry) return;
+                const tmp = L.geoJSON(feat);
+                const b = tmp.getBounds();
+                if (b.isValid()) {
+                    if (feat.geometry.type === 'Point') {
+                        map.setView(b.getCenter(), 15);
+                    } else {
+                        map.fitBounds(b.pad(0.25));
+                    }
+                }
+            });
+        });
+    }
+
+    attrFilter.addEventListener('input', () => renderAttributeTable(attrFilter.value));
+    document.getElementById('btn-close-table').addEventListener('click', () => { attrPanel.hidden = true; });
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+        if (!currentTableRows.length) return;
+        const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const lines = [currentTableCols.map(esc).join(',')];
+        currentTableRows.forEach(f => lines.push(currentTableCols.map(c => esc(f.properties[c])).join(',')));
+        const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${currentTableKey}_atributos.csv`;
+        a.click();
+    });
+
+    document.getElementById('ctx-open-table').addEventListener('click', () => {
+        ctxMenu.style.display = 'none';
+        if (ctxTargetDef) openAttributeTable(ctxTargetDef);
+    });
+    document.getElementById('ctx-zoom-layer').addEventListener('click', () => {
+        ctxMenu.style.display = 'none';
+        if (ctxTargetDef && overlayGroups[ctxTargetDef.key]) {
+            const b = overlayGroups[ctxTargetDef.key].getBounds();
+            if (b.isValid()) map.fitBounds(b.pad(0.1));
+        }
+    });
+    document.getElementById('ctx-download-shp').addEventListener('click', () => {
+        ctxMenu.style.display = 'none';
+        if (ctxTargetDef) {
+            const a = document.createElement('a');
+            a.href = ctxTargetDef.zip; a.download = ''; a.click();
+        }
+    });
+    document.addEventListener('click', () => { ctxMenu.style.display = 'none'; });
 
     async function initLayers() {
+        const hint = document.createElement('div');
+        hint.className = 'text-muted mb-1';
+        hint.style.fontSize = '0.68rem';
+        hint.textContent = '💡 Clic derecho sobre cualquier capa para abrir su Tabla de Atributos.';
+        overlayPanel.appendChild(hint);
+
         for (const def of OVERLAY_DEFS) {
             const row = document.createElement('div');
             row.className = 'layer-row';
+            row.title = 'Clic derecho para abrir tabla de atributos';
             row.innerHTML = `<label><input type="checkbox" id="chk-${def.key}" ${def.visible ? 'checked' : ''}><span>${def.label}</span></label>
-                             <a href="${def.zip}" download class="btn-dl-shp" title="Descargar Shapefile (.zip)">SHP</a>`;
+                             <div class="d-flex gap-1">
+                               <button type="button" class="btn-dl-shp btn-open-tbl" title="Abrir tabla de atributos">📋</button>
+                               <a href="${def.zip}" download class="btn-dl-shp" title="Descargar Shapefile (.zip)">SHP</a>
+                             </div>`;
             overlayPanel.appendChild(row);
             const chk = row.querySelector('input');
             layerCheckboxes[def.key] = chk;
+
+            // Right-click context menu on layer row
+            row.addEventListener('contextmenu', (e) => {
+                e.preventDefault();
+                ctxTargetDef = def;
+                ctxMenu.style.left = `${Math.min(e.clientX, window.innerWidth - 220)}px`;
+                ctxMenu.style.top = `${Math.min(e.clientY, window.innerHeight - 120)}px`;
+                ctxMenu.style.display = 'block';
+            });
+            row.querySelector('.btn-open-tbl').addEventListener('click', () => openAttributeTable(def));
 
             try {
                 const resp = await fetch(def.url);
