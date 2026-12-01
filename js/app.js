@@ -47,14 +47,27 @@
         return ZONA_COLORS[z] || '#16a34a';
     }
 
-    function triangleIcon(color, isCrit) {
-        const sz = isCrit ? 18 : 15;
-        const stroke = isCrit ? '#000000' : '#111827';
-        const sw = isCrit ? 2.2 : 1.5;
+    function triangleIcon(color, isSpecial) {
+        if (isSpecial) {
+            const sz = 22;
+            return L.divIcon({
+                className: 'cgl-tri-icon cgl-special-icon',
+                html: `<div style="position:relative;width:${sz}px;height:${sz}px;">
+                         <svg width="${sz}" height="${sz}" viewBox="0 0 24 24" style="overflow:visible;filter:drop-shadow(0 0 4px #fde047) drop-shadow(0 1px 2px rgba(0,0,0,0.8));">
+                           <polygon points="12,1 23,22 1,22" fill="${color}" stroke="#fde047" stroke-width="3.2" />
+                           <polygon points="12,1 23,22 1,22" fill="none" stroke="#111827" stroke-width="1" />
+                         </svg>
+                         <span style="position:absolute;top:-6px;right:-6px;background:#fde047;color:#111;border:1px solid #111;border-radius:50%;width:12px;height:12px;font-size:8px;font-weight:900;display:flex;align-items:center;justify-content:center;line-height:1;">!</span>
+                       </div>`,
+                iconSize: [sz, sz],
+                iconAnchor: [sz / 2, sz * 0.78]
+            });
+        }
+        const sz = 15;
         return L.divIcon({
             className: 'cgl-tri-icon',
             html: `<svg width="${sz}" height="${sz}" viewBox="0 0 20 20" style="overflow:visible;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.55));">
-                     <polygon points="10,2 19,18 1,18" fill="${color}" stroke="${stroke}" stroke-width="${sw}" />
+                     <polygon points="10,2 19,18 1,18" fill="${color}" stroke="#111827" stroke-width="1.5" />
                    </svg>`,
             iconSize: [sz, sz],
             iconAnchor: [sz / 2, sz * 0.78]
@@ -217,7 +230,8 @@
                 pointToLayer: (feat, latlng) => {
                     const p = feat.properties;
                     return L.marker(latlng, {
-                        icon: triangleIcon(getZonaColor(p.ZONA), p.CAT_DIFIC === 'Crítica')
+                        icon: triangleIcon(getZonaColor(p.ZONA), p.ES_ESPEC === 'SI'),
+                        zIndexOffset: p.ES_ESPEC === 'SI' ? 400 : 0
                     });
                 },
                 onEachFeature: (feat, lyr) => {
@@ -255,8 +269,11 @@
                                 <tr><td>Paraje</td><td>${p.PARAJE || 'N/D'}</td></tr>
                                 <tr><td>Descripción PC</td><td>${p.DESC_PC || 'N/D'}</td></tr>
                                 <tr><td>Dist. Campamento</td><td>${p.KM_CAMP} km ida (${p.MIN_CAMP} min) | Costo: $${p.COSTO_CP}</td></tr>
-                                <tr><td>Alertas</td><td>${p.COND_ESP || 'Ninguna'}</td></tr>
                             </table>
+                            ${p.ES_ESPEC === 'SI' ? `<div class="alert alert-warning py-1 px-2 mb-2" style="font-size:0.74rem;line-height:1.25;">
+                                <div><strong>⚠️ Condición especial:</strong> ${p.COND_ESP || 'Atención'}</div>
+                                ${p.RECOMEND ? `<div class="mt-1"><strong>💡 Recomendación:</strong> ${p.RECOMEND}</div>` : ''}
+                            </div>` : ''}
                             <div class="d-grid gap-1">
                                 <a href="${gmCgl}" target="_blank" class="btn btn-sm btn-success fw-semibold">🧭 Google Maps → Conglomerado (desde ${campLabel})</a>
                                 ${hasPc ? `<a href="${gmPc}" target="_blank" class="btn btn-sm btn-outline-success fw-semibold">📍 Google Maps → Punto de Control</a>` : ''}
