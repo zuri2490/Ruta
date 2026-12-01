@@ -1,0 +1,15 @@
+{
+  "alg": "AES-256-GCM",
+  "kdf": "PBKDF2-HMAC-SHA256",
+  "iter": 120000,
+  "temp": {
+    "salt": "ETaLKmSdcvgUK2OCcwKNYA==",
+    "iv": "a6eUeGK/f9u54xbe",
+    "ct": "te5E9HCzme1+9KH7gzGZNGa4F7Kb66obsLYhPIAK1tkGAwYbN6CWExKWrOj60aYt"
+  },
+  "master": {
+    "salt": "WI4szoCEktjwzYafjIGNPg==",
+    "iv": "bAEdehVvKBx5s4Nr",
+    "ct": "Y2mS0wgOK+YFm14sOpq8W2bWuVnABg1zS7XVX3RDsLL9FWTsFGgB39G6cNh8Wuju"
+  }
+}

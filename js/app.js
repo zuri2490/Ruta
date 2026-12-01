@@ -1,59 +1,130 @@
 // Geoportal Planeación INFyS 2026 — Estado de México
 (function () {
-    // Control de acceso por contraseña (SHA-256) con vencimiento de 8 días
-    const PASS_TEMP_HASH = '98218a815b2a710964c5f4c88d7898653ee8d7b2e47b4b1ae96942b20ad8eaea'; // Vigente 8 días
-    const PASS_NEW_HASH = 'af8c71b4267bdb512bcadb7fec8710c2c036fce083b497729d4460a488f614b6';  // Nueva contraseña al vencer
+    // Control de acceso con cifrado real AES-256-GCM + vencimiento de 8 días
     const EXPIRY_TS = new Date('2026-12-09T11:59:30-06:00').getTime(); // 8 días desde 1 dic 2026 11:59:30
-    const AUTH_KEY = 'infys2026_edomex_auth_v3';
+    const AUTH_KEY = 'infys2026_edomex_vault_v4';
     const loginOverlay = document.getElementById('login-overlay');
     const loginForm = document.getElementById('login-form');
     const loginInput = document.getElementById('login-pass');
     const loginError = document.getElementById('login-error');
+    let layersInitialized = false;
+    let searchIndex = [];
 
-    async function sha256Hex(str) {
-        if (window.crypto && window.crypto.subtle) {
-            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-        }
-        return '';
+    function b64ToBytes(b64) {
+        const bin = atob(b64);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+    }
+
+    function bytesToB64(bytes) {
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
     }
 
     function isExpired() {
         return Date.now() >= EXPIRY_TS;
     }
 
-    const savedAuth = sessionStorage.getItem(AUTH_KEY);
-    if (loginOverlay && (savedAuth === 'master' || (savedAuth === 'temp' && !isExpired()))) {
-        loginOverlay.style.display = 'none';
-    } else if (savedAuth === 'temp' && isExpired()) {
+    async function deriveKek(password, saltBytes, iterations) {
+        const keyMat = await crypto.subtle.importKey(
+            'raw',
+            new TextEncoder().encode(password),
+            'PBKDF2',
+            false,
+            ['deriveKey']
+        );
+        return crypto.subtle.deriveKey(
+            { name: 'PBKDF2', salt: saltBytes, iterations, hash: 'SHA-256' },
+            keyMat,
+            { name: 'AES-GCM', length: 256 },
+            false,
+            ['decrypt']
+        );
+    }
+
+    async function tryUnwrapDek(password, slot, iterations) {
+        try {
+            const kek = await deriveKek(password, b64ToBytes(slot.salt), iterations);
+            const dekBuf = await crypto.subtle.decrypt(
+                { name: 'AES-GCM', iv: b64ToBytes(slot.iv) },
+                kek,
+                b64ToBytes(slot.ct)
+            );
+            return new Uint8Array(dekBuf);
+        } catch (_) {
+            return null;
+        }
+    }
+
+    async function decryptAndLoadVault(dekBytes) {
+        const resp = await fetch('data/geoportal_vault.enc');
+        if (!resp.ok) throw new Error('No se pudo descargar la bóveda cifrada.');
+        const buf = new Uint8Array(await resp.arrayBuffer());
+        const iv = buf.slice(0, 12);
+        const ct = buf.slice(12);
+        const aesKey = await crypto.subtle.importKey('raw', dekBytes, { name: 'AES-GCM' }, false, ['decrypt']);
+        const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, ct);
+        const bundle = JSON.parse(new TextDecoder().decode(plainBuf));
+        await initLayersFromBundle(bundle);
+    }
+
+    function lockPortalAndClearData() {
         sessionStorage.removeItem(AUTH_KEY);
+        Object.keys(overlayGroups).forEach(k => {
+            if (overlayGroups[k]) map.removeLayer(overlayGroups[k]);
+            delete overlayGroups[k];
+        });
+        Object.keys(rawData).forEach(k => delete rawData[k]);
+        searchIndex = [];
+        layersInitialized = false;
+        if (overlayPanel) overlayPanel.innerHTML = '';
+        if (loginOverlay) loginOverlay.style.display = 'flex';
     }
 
     if (loginForm) {
         loginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
+            const submitBtn = loginForm.querySelector('button[type="submit"]');
             const val = (loginInput.value || '').trim();
-            const h = await sha256Hex(val);
-            if (h === PASS_NEW_HASH) {
-                sessionStorage.setItem(AUTH_KEY, 'master');
-                loginOverlay.style.display = 'none';
-                loginError.style.display = 'none';
-                setTimeout(() => map.invalidateSize(), 100);
-            } else if (h === PASS_TEMP_HASH) {
-                if (!isExpired()) {
-                    sessionStorage.setItem(AUTH_KEY, 'temp');
-                    loginOverlay.style.display = 'none';
-                    loginError.style.display = 'none';
-                    setTimeout(() => map.invalidateSize(), 100);
-                } else {
-                    loginError.textContent = '⏳ La contraseña temporal de 8 días venció. Ingresa la nueva contraseña o contacta a jhonson2490@gmail.com.';
+            if (!val) return;
+            loginError.style.display = 'none';
+            if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = '🔓 Descifrando capas AES-256...'; }
+            try {
+                const keysResp = await fetch('data/vault_keys.json');
+                const keys = await keysResp.json();
+                let dekBytes = await tryUnwrapDek(val, keys.master, keys.iter);
+                let mode = 'master';
+                if (!dekBytes) {
+                    const tempDek = await tryUnwrapDek(val, keys.temp, keys.iter);
+                    if (tempDek) {
+                        if (isExpired()) {
+                            loginError.textContent = '⏳ La contraseña temporal de 8 días venció. Ingresa la nueva contraseña o contacta a jhonson2490@gmail.com.';
+                            loginError.style.display = 'block';
+                            loginInput.select();
+                            return;
+                        }
+                        dekBytes = tempDek;
+                        mode = 'temp';
+                    }
+                }
+                if (!dekBytes) {
+                    loginError.textContent = 'Contraseña incorrecta. Intenta de nuevo.';
                     loginError.style.display = 'block';
                     loginInput.select();
+                    return;
                 }
-            } else {
-                loginError.textContent = 'Contraseña incorrecta. Intenta de nuevo.';
+                await decryptAndLoadVault(dekBytes);
+                sessionStorage.setItem(AUTH_KEY, JSON.stringify({ mode, dek: bytesToB64(dekBytes) }));
+                loginOverlay.style.display = 'none';
+                setTimeout(() => map.invalidateSize(), 100);
+            } catch (err) {
+                loginError.textContent = 'Error al descifrar los datos del geoportal. Recarga la página.';
                 loginError.style.display = 'block';
-                loginInput.select();
+                console.error(err);
+            } finally {
+                if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = '🔒 Entrar al Geoportal'; }
             }
         });
     }
@@ -70,10 +141,10 @@
             timerEl.style.color = '#991b1b';
             if (box) { box.style.background = '#fef2f2'; box.style.borderColor = '#fca5a5'; }
             if (subEl) subEl.textContent = 'Se requiere nueva contraseña (jhonson2490@gmail.com)';
-            if (sessionStorage.getItem(AUTH_KEY) === 'temp' && loginOverlay) {
-                sessionStorage.removeItem(AUTH_KEY);
-                loginOverlay.style.display = 'flex';
-            }
+            try {
+                const st = JSON.parse(sessionStorage.getItem(AUTH_KEY) || 'null');
+                if (st && st.mode === 'temp') lockPortalAndClearData();
+            } catch (_) {}
             return;
         }
         const d = Math.floor(diff / 86400000);
@@ -620,7 +691,11 @@
     });
     document.addEventListener('click', () => { ctxMenu.style.display = 'none'; });
 
-    async function initLayers() {
+    async function initLayersFromBundle(bundle) {
+        if (layersInitialized) return;
+        layersInitialized = true;
+        overlayPanel.innerHTML = '';
+
         const hint = document.createElement('div');
         hint.className = 'text-muted mb-1';
         hint.style.fontSize = '0.68rem';
@@ -637,7 +712,6 @@
             const chk = row.querySelector('input');
             layerCheckboxes[def.key] = chk;
 
-            // Right-click context menu on layer row
             row.addEventListener('contextmenu', (e) => {
                 e.preventDefault();
                 ctxTargetDef = def;
@@ -647,15 +721,12 @@
             });
             row.querySelector('.btn-open-tbl').addEventListener('click', () => openAttributeTable(def));
 
-            try {
-                const resp = await fetch(def.url);
-                const gj = await resp.json();
+            const gj = bundle[def.key];
+            if (gj) {
                 rawData[def.key] = gj;
                 const lyr = buildLayer(def.key, gj);
                 overlayGroups[def.key] = lyr;
                 if (def.visible) lyr.addTo(map);
-            } catch (e) {
-                console.error('Error loading', def.key, e);
             }
 
             chk.addEventListener('change', () => {
@@ -665,22 +736,38 @@
                 else map.removeLayer(lyr);
             });
         }
+        searchIndex = bundle.search_index || [];
         if (overlayGroups.conglomerados) {
             map.fitBounds(overlayGroups.conglomerados.getBounds().pad(0.1));
         }
     }
 
-    initLayers();
-
-    document.getElementById('btn-center-all').addEventListener('click', () => {
-        if (overlayGroups.conglomerados && overlayGroups.conglomerados.getBounds().isValid()) {
-            map.fitBounds(overlayGroups.conglomerados.getBounds().pad(0.1));
+    // Restaurar sesión activa solo si la clave sigue vigente en sessionStorage
+    (async function restoreSession() {
+        try {
+            const saved = JSON.parse(sessionStorage.getItem(AUTH_KEY) || 'null');
+            if (saved && saved.dek && (saved.mode === 'master' || (saved.mode === 'temp' && !isExpired()))) {
+                await decryptAndLoadVault(b64ToBytes(saved.dek));
+                if (loginOverlay) loginOverlay.style.display = 'none';
+                setTimeout(() => map.invalidateSize(), 100);
+            } else {
+                sessionStorage.removeItem(AUTH_KEY);
+            }
+        } catch (_) {
+            sessionStorage.removeItem(AUTH_KEY);
         }
-    });
+    })();
 
-    // Search Autocomplete
-    let searchIndex = [];
-    fetch('data/search_index.json').then(r => r.json()).then(d => { searchIndex = d; });
+    const btnCenterAll = document.getElementById('btn-center-all');
+    if (btnCenterAll) {
+        btnCenterAll.addEventListener('click', () => {
+            if (overlayGroups.conglomerados && overlayGroups.conglomerados.getBounds().isValid()) {
+                map.fitBounds(overlayGroups.conglomerados.getBounds().pad(0.1));
+            }
+        });
+    }
+
+    // Search Autocomplete (poblado solo tras descifrar la bóveda)
 
     const searchInput = document.getElementById('search-input');
     const acList = document.getElementById('autocomplete');
@@ -931,13 +1018,10 @@
             offlineStatusMsg.textContent = 'Guardando interfaz, librerías y las 7 capas vectoriales...';
 
             try {
-                const appCache = await caches.open('infys2026-app-v15');
+                const appCache = await caches.open('infys2026-app-v16');
                 const coreUrls = [
-                    './', './index.html', './css/style.css?v=3', './js/app.js?v=15',
-                    './data/conglomerados.geojson', './data/campamentos.geojson',
-                    './data/rutas_unidas.geojson', './data/circuito_troncal.geojson',
-                    './data/puntos_control.geojson', './data/casetas_2025.geojson',
-                    './data/nucleos_agrarios.geojson', './data/search_index.json',
+                    './', './index.html', './css/style.css?v=3', './js/app.js?v=16',
+                    './data/geoportal_vault.enc', './data/vault_keys.json',
                     'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css',
                     'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
                     'https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css',

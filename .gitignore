@@ -1,0 +1,4 @@
+data/*.geojson
+data/search_index.json
+data/descargas_shp/
+__pycache__/
