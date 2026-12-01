@@ -2,17 +2,18 @@
 (function () {
     const BASE_ORIGIN = { lat: 19.54916, lon: -100.11777 }; // El Depósito, San José del Rincón
 
-    // Paleta de 9 colores bien diferenciados por Zona de Campamento (Z0..Z8)
+    // Paleta de 10 colores bien diferenciados por Zona de Campamento (Z0..Z9)
     const ZONA_COLORS = {
         'Z0': '#e11d48', // El Depósito (Base) - Rosa intenso
         'Z1': '#2563eb', // Valle de Bravo - Azul rey
         'Z2': '#059669', // Temascaltepec - Verde esmeralda
-        'Z3': '#d97706', // Luvianos - Ámbar
+        'Z3': '#d97706', // Villa Luvianos - Ámbar
         'Z4': '#7c3aed', // Tejupilco - Morado
         'Z5': '#0891b2', // Amatepec - Cian
         'Z6': '#ea580c', // Sultepec - Naranja fuerte
-        'Z7': '#65a30d', // Tenancingo - Verde lima
-        'Z8': '#db2777', // Amecameca - Magenta
+        'Z7': '#14b8a6', // Coatepec Harinas - Turquesa
+        'Z8': '#65a30d', // Tenancingo - Verde lima
+        'Z9': '#db2777', // Amecameca - Magenta
     };
 
     const ZONA_SHORT_NAMES = {
@@ -23,8 +24,9 @@
         'Z4': 'Tejupilco',
         'Z5': 'Amatepec',
         'Z6': 'Sultepec',
-        'Z7': 'Tenancingo',
-        'Z8': 'Amecameca',
+        'Z7': 'Coatepec Harinas',
+        'Z8': 'Tenancingo',
+        'Z9': 'Amecameca',
     };
 
     // Coordenadas oficiales de cada campamento por Zona (para rutas exactas en Google Maps)
@@ -36,8 +38,9 @@
         'Z4': { lat: 18.90560, lon: -100.15280 }, // Tejupilco
         'Z5': { lat: 18.68170, lon: -100.18690 }, // Amatepec
         'Z6': { lat: 18.85920, lon: -99.96560 },  // Sultepec
-        'Z7': { lat: 18.96140, lon: -99.59190 },  // Tenancingo
-        'Z8': { lat: 19.12420, lon: -98.76640 },  // Amecameca
+        'Z7': { lat: 18.92560, lon: -99.76871 },  // Coatepec Harinas (cabecera oficial INEGI)
+        'Z8': { lat: 18.96140, lon: -99.59190 },  // Tenancingo
+        'Z9': { lat: 19.12420, lon: -98.76640 },  // Amecameca
     };
 
     function getZonaColor(z) {
