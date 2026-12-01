@@ -197,11 +197,16 @@
                     const p = feat.properties;
                     lyr.bindTooltip(`${p.ID_CGL}`, { permanent: true, direction: 'right', offset: [6, 0], className: 'cgl-label' });
                     lyr.on('click', () => {
-                        const dstLat = (p.Y_PC && p.Y_PC !== 0) ? p.Y_PC : p.Y_CGL;
-                        const dstLon = (p.X_PC && p.X_PC !== 0) ? p.X_PC : p.X_CGL;
+                        const cglLat = p.Y_CGL;
+                        const cglLon = p.X_CGL;
+                        const hasPc  = (p.Y_PC && p.Y_PC !== 0 && p.X_PC && p.X_PC !== 0);
+                        const pcLat  = hasPc ? p.Y_PC : cglLat;
+                        const pcLon  = hasPc ? p.X_PC : cglLon;
                         const campCoord = ZONA_CAMP_COORDS[p.ZONA] || BASE_ORIGIN;
-                        const gmCamp = `https://www.google.com/maps/dir/?api=1&origin=${campCoord.lat},${campCoord.lon}&destination=${dstLat},${dstLon}&travelmode=driving`;
-                        const svUrl  = streetViewUrl(dstLat, dstLon);
+                        const campLabel = ZONA_SHORT_NAMES[p.ZONA] || p.CAMPAMENTO;
+                        const gmCgl  = `https://www.google.com/maps/dir/?api=1&origin=${campCoord.lat},${campCoord.lon}&destination=${cglLat},${cglLon}&travelmode=driving`;
+                        const gmPc   = `https://www.google.com/maps/dir/?api=1&origin=${campCoord.lat},${campCoord.lon}&destination=${pcLat},${pcLon}&travelmode=driving`;
+                        const svUrl  = streetViewUrl(pcLat, pcLon);
                         const datHtml = (p.DATUM_PC && p.DATUM_PC.includes('NAD27'))
                             ? `<span class="badge-nad">${p.DATUM_PC} (¡revisar!)</span>`
                             : (p.DATUM_PC || 'N/D');
@@ -212,7 +217,7 @@
                             </div>
                             <table class="info-table mb-2">
                                 <tr><td>Zona / Brigada</td><td><span style="display:inline-block;width:10px;height:10px;background:${getZonaColor(p.ZONA)};border-radius:2px;margin-right:4px;"></span><strong>${p.ZONA}</strong> — ${p.BRIGADA} (Día ${p.DIA_BRIG})</td></tr>
-                                <tr><td>Campamento</td><td>${ZONA_SHORT_NAMES[p.ZONA] || p.CAMPAMENTO}</td></tr>
+                                <tr><td>Campamento</td><td>${campLabel}</td></tr>
                                 <tr><td>Núcleo Agrario</td><td>${p.NOM_NUC} (${p.REQ_PERM})</td></tr>
                                 <tr><td>Formación</td><td>${p.FOR_FOREST}</td></tr>
                                 <tr><td>Mediciones / Sitios</td><td>${p.NUM_MUEST} ciclos | Último: ${p.SITIOS_ULT}/4 sitios</td></tr>
@@ -225,7 +230,8 @@
                                 <tr><td>Alertas</td><td>${p.COND_ESP || 'Ninguna'}</td></tr>
                             </table>
                             <div class="d-grid gap-1">
-                                <a href="${gmCamp}" target="_blank" class="btn btn-sm btn-success fw-semibold">🧭 Ruta Google Maps (desde ${ZONA_SHORT_NAMES[p.ZONA] || p.CAMPAMENTO})</a>
+                                <a href="${gmCgl}" target="_blank" class="btn btn-sm btn-success fw-semibold">🧭 Google Maps → Conglomerado (desde ${campLabel})</a>
+                                ${hasPc ? `<a href="${gmPc}" target="_blank" class="btn btn-sm btn-outline-success fw-semibold">📍 Google Maps → Punto de Control</a>` : ''}
                                 <a href="${svUrl}" target="_blank" class="btn btn-sm btn-warning fw-semibold text-dark">🧍 Ver Punto de Control en Street View</a>
                             </div>`;
                         showInfo(`Conglomerado ${p.ID_CGL}`, html);
