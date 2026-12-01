@@ -141,11 +141,38 @@
         basePanel.appendChild(div);
     });
 
-    // Helper: Info Panel
+    // Helper: Info Panel + Resaltado de carretera del conglomerado seleccionado
     const infoPanel = document.getElementById('info-panel');
     const infoTitle = document.getElementById('info-title');
     const infoContent = document.getElementById('info-content');
-    document.getElementById('close-info').addEventListener('click', () => { infoPanel.hidden = true; });
+    const highlightGroup = L.layerGroup().addTo(map);
+
+    function clearRouteHighlight() {
+        highlightGroup.clearLayers();
+    }
+
+    function highlightClusterRoute(idCgl) {
+        clearRouteHighlight();
+        const gj = rawData.rutas_unidas;
+        if (!gj || !gj.features) return;
+        const feats = gj.features.filter(f => Number(f.properties.ID_CGL) === Number(idCgl));
+        if (!feats.length) return;
+        // Halo oscuro debajo + línea amarilla brillante encima para máxima visibilidad sobre satélite
+        L.geoJSON({ type: 'FeatureCollection', features: feats }, {
+            style: { color: '#000000', weight: 9, opacity: 0.75 }
+        }).addTo(highlightGroup);
+        const hi = L.geoJSON({ type: 'FeatureCollection', features: feats }, {
+            style: { color: '#facc15', weight: 5, opacity: 1.0 }
+        }).addTo(highlightGroup);
+        if (hi.getBounds().isValid()) {
+            map.fitBounds(hi.getBounds().pad(0.22));
+        }
+    }
+
+    document.getElementById('close-info').addEventListener('click', () => {
+        infoPanel.hidden = true;
+        clearRouteHighlight();
+    });
 
     function showInfo(title, html) {
         infoTitle.textContent = title;
@@ -197,6 +224,7 @@
                     const p = feat.properties;
                     lyr.bindTooltip(`${p.ID_CGL}`, { permanent: true, direction: 'right', offset: [6, 0], className: 'cgl-label' });
                     lyr.on('click', () => {
+                        highlightClusterRoute(p.ID_CGL);
                         const cglLat = p.Y_CGL;
                         const cglLon = p.X_CGL;
                         const hasPc  = (p.Y_PC && p.Y_PC !== 0 && p.X_PC && p.X_PC !== 0);
@@ -603,6 +631,7 @@
                 map.setView([m.lat, m.lon], m.zoom);
                 acList.style.display = 'none';
                 searchInput.value = m.label;
+                if (m.type === 'Conglomerado') highlightClusterRoute(m.id);
                 L.popup().setLatLng([m.lat, m.lon]).setContent(`<strong>${m.label}</strong><br><small>${m.sub}</small>`).openOn(map);
             });
         });
