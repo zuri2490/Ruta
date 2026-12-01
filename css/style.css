@@ -422,3 +422,36 @@ body {
         transform: translateX(0);
     }
 }
+
+@keyframes cglBounce {
+    0%, 100% { transform: translateY(0); }
+    45%      { transform: translateY(-7px); }
+    65%      { transform: translateY(-2px); }
+    80%      { transform: translateY(-4px); }
+}
+
+.cgl-bounce-inner {
+    animation: cglBounce 1.4s ease-in-out infinite;
+    will-change: transform;
+}
+
+.login-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: linear-gradient(135deg, #0d2b20 0%, #1b4d3e 55%, #2d6a4f 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.login-card {
+    background: #ffffff;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 380px;
+    padding: 26px 24px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+    border-top: 5px solid #52b788;
+}
