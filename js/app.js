@@ -248,6 +248,7 @@
         { key: 'puntos_control', label: '📍 Puntos de Control + StreetView (122)', url: 'data/puntos_control.geojson', visible: false },
         { key: 'casetas', label: '💲 Casetas de Peaje 2025 (37)', url: 'data/casetas_2025.geojson', visible: false },
         { key: 'nucleos', label: '🟩 Núcleos Agrarios (48)', url: 'data/nucleos_agrarios.geojson', visible: false },
+        { key: 'dist_nucleos', label: '📏 Distancias Núcleo Agrario → CGL (57)', url: 'data/distancias_nucleos_cgl.geojson', visible: false },
     ];
 
     function buildLayer(key, gj) {
@@ -454,6 +455,27 @@
                         className: 'nucleo-label'
                     });
                     lyr.bindPopup(`<strong>${nom}</strong><br>Tipo: ${tipo || 'N/D'}<br>Municipio: ${p.NOM_MUN || p.MUN_NUC || ''}`);
+                }
+            });
+        }
+
+        if (key === 'dist_nucleos') {
+            return L.geoJSON(gj, {
+                style: { color: '#06b6d4', weight: 3, dashArray: '6,4', opacity: 0.95 },
+                onEachFeature: (feat, lyr) => {
+                    const p = feat.properties;
+                    lyr.bindTooltip(`📏 ${p.DIST_KM} km (${p.DIST_M} m) — ${p.NOM_NUC} → CGL ${p.ID_CGL}`, { sticky: true });
+                    lyr.on('click', () => {
+                        showInfo(`Distancia Núcleo Agrario → Conglomerado ${p.ID_CGL}`, `
+                            <table class="info-table">
+                                <tr><td>Núcleo Agrario</td><td><strong>${p.NOM_NUC}</strong> (${p.TIPO_NUC})</td></tr>
+                                <tr><td>Municipio</td><td>${p.MUNICIPIO}</td></tr>
+                                <tr><td>Número de Conglomerado</td><td><strong>${p.ID_CGL}</strong></td></tr>
+                                <tr><td>Campamento Asignado</td><td>${p.ZONA} — ${p.CAMPAMENTO}</td></tr>
+                                <tr><td>Distancia Centro Núcleo → CGL</td><td><strong>${p.DIST_KM} km</strong> (${p.DIST_M} metros)</td></tr>
+                                <tr><td>Permiso Agrario</td><td>Sí (conglomerado ubicado dentro del núcleo)</td></tr>
+                            </table>`);
+                    });
                 }
             });
         }
@@ -875,13 +897,14 @@
             offlineStatusMsg.textContent = 'Guardando interfaz, librerías y las 7 capas vectoriales...';
 
             try {
-                const appCache = await caches.open('infys2026-app-v12');
+                const appCache = await caches.open('infys2026-app-v13');
                 const coreUrls = [
-                    './', './index.html', './css/style.css?v=3', './js/app.js?v=12',
+                    './', './index.html', './css/style.css?v=3', './js/app.js?v=13',
                     './data/conglomerados.geojson', './data/campamentos.geojson',
                     './data/rutas_unidas.geojson', './data/circuito_troncal.geojson',
                     './data/puntos_control.geojson', './data/casetas_2025.geojson',
-                    './data/nucleos_agrarios.geojson', './data/search_index.json',
+                    './data/nucleos_agrarios.geojson', './data/distancias_nucleos_cgl.geojson',
+                    './data/search_index.json',
                     'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css',
                     'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
                     'https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css',

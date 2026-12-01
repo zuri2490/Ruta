@@ -1,12 +1,12 @@
 // Service Worker para uso 100% Offline del Geoportal INFyS 2026 — Estado de México
-const APP_CACHE = 'infys2026-app-v12';
+const APP_CACHE = 'infys2026-app-v13';
 const TILE_CACHE = 'infys2026-tiles-v2';
 
 const APP_ASSETS = [
   './',
   './index.html',
   './css/style.css?v=3',
-  './js/app.js?v=12',
+  './js/app.js?v=13',
   './data/conglomerados.geojson',
   './data/campamentos.geojson',
   './data/rutas_unidas.geojson',
@@ -14,6 +14,7 @@ const APP_ASSETS = [
   './data/puntos_control.geojson',
   './data/casetas_2025.geojson',
   './data/nucleos_agrarios.geojson',
+  './data/distancias_nucleos_cgl.geojson',
   './data/search_index.json',
   'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
