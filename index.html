@@ -23,11 +23,15 @@
             </div>
             <form id="login-form">
                 <div class="mb-2">
-                    <label for="login-pass" class="form-label small fw-semibold text-secondary mb-1">Contraseña de acceso</label>
-                    <input type="password" id="login-pass" class="form-control" placeholder="Ingresa la contraseña..." autocomplete="current-password" required autofocus>
+                    <label for="login-pass" class="form-label small fw-semibold text-secondary mb-1">Contraseña de
+                        acceso</label>
+                    <input type="password" id="login-pass" class="form-control" placeholder="Ingresa la contraseña..."
+                        autocomplete="current-password" required autofocus>
                 </div>
-                <div id="login-error" class="text-danger small mb-2" style="display:none;">Contraseña incorrecta. Intenta de nuevo.</div>
-                <button type="submit" class="btn btn-success w-100 fw-semibold" style="background:#1b4d3e;border:none;">🔒 Entrar al Geoportal</button>
+                <div id="login-error" class="text-danger small mb-2" style="display:none;">Contraseña incorrecta.
+                    Intenta de nuevo.</div>
+                <button type="submit" class="btn btn-success w-100 fw-semibold"
+                    style="background:#1b4d3e;border:none;">🔒 Entrar al Geoportal</button>
             </form>
         </div>
     </div>
@@ -36,11 +40,13 @@
         <div class="container-fluid d-flex align-items-center justify-content-between">
             <div class="d-flex align-items-center gap-2">
                 <button class="btn btn-sm btn-outline-light d-md-none" id="btn-toggle-sidebar" title="Menú">☰</button>
-                <span class="navbar-brand mb-0 fw-bold" style="font-size:0.95rem;">🌲 Geoportal Planeación INFyS 2026 — Estado de México <span class="fw-normal opacity-75" style="font-size:0.82rem;">(jhonson2490@gmail.com para soporte)</span></span>
+                <span class="navbar-brand mb-0 fw-bold" style="font-size:0.95rem;">🌲 Geoportal Planeación INFyS 2026 —
+                    Estado de México <span class="fw-normal opacity-75"
+                        style="font-size:0.82rem;">(jhonson2490@gmail.com para soporte)</span></span>
             </div>
             <div class="d-flex align-items-center gap-2">
-                <button type="button" id="btn-open-offline"
-                    class="btn btn-sm btn-outline-light fw-semibold py-0 px-2" style="font-size:0.78rem;">📥 Mapa Offline</button>
+                <button type="button" id="btn-open-offline" class="btn btn-sm btn-outline-light fw-semibold py-0 px-2"
+                    style="font-size:0.78rem;">📥 Mapa Offline</button>
                 <a href="data/Planeacion_INFyS_2026_EdoMex_RNC2025.xlsx" download
                     class="btn btn-sm btn-warning fw-semibold py-0 px-2" style="font-size:0.78rem;">📊 Descargar
                     Excel</a>
@@ -70,7 +76,7 @@
                         </div>
                         <div class="kpi-box">
                             <div class="kpi-val">$24,400</div>
-                            <div class="kpi-lbl">Gasolina + $1,464 Peaje</div>
+                            <div class="kpi-lbl">Gasolina + $1,149 Peaje</div>
                         </div>
                         <div class="kpi-box kpi-save">
                             <div class="kpi-val">-80%</div>
@@ -102,9 +108,13 @@
                 <div class="card-header text-white py-1 px-2 header-light">🎨 Simbología de Zonas y Rutas</div>
                 <div class="card-body p-2 small" style="font-size:0.75rem;">
                     <div class="mb-1 fw-semibold text-muted">Carreteras y Rutas:</div>
-                    <div class="legend-row"><span class="line-swatch" style="background:#dc2626;"></span> Carretera / Rutas a CGL (123)</div>
-                    <div class="legend-row"><span class="line-swatch" style="background:#7f1d1d; height:5px;"></span> Circuito Troncal (715.8 km)</div>
-                    <div class="legend-row mt-1"><span style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#fde047;color:#111;border:1px solid #111;font-size:10px;font-weight:900;margin-right:6px;">!</span> Conglomerado Especial (31)</div>
+                    <div class="legend-row"><span class="line-swatch" style="background:#dc2626;"></span> Carretera /
+                        Rutas a CGL (123)</div>
+                    <div class="legend-row"><span class="line-swatch" style="background:#7f1d1d; height:5px;"></span>
+                        Circuito Troncal (715.8 km)</div>
+                    <div class="legend-row mt-1"><span
+                            style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#fde047;color:#111;border:1px solid #111;font-size:10px;font-weight:900;margin-right:6px;">!</span>
+                        Conglomerado Especial (31)</div>
                     <hr class="my-1">
                     <div class="mb-1 fw-semibold text-muted">▲ Conglomerados por Zona / Campamento (10):</div>
                     <div class="zona-legend-grid">
@@ -195,35 +205,47 @@
         </div>
     </div>
 
-    <!-- Modal Descargar Mapa Offline -->
+    <!-- Modal Descargar Mapa Offline (Todo el Visor hasta Zoom Máximo en el Navegador) -->
     <div id="offline-modal" class="login-overlay" style="display:none; z-index:9990;">
-        <div class="login-card" style="max-width:440px;">
+        <div class="login-card" style="max-width:460px;">
             <div class="d-flex justify-content-between align-items-center mb-2">
-                <h6 class="fw-bold mb-0" style="color:#133c2e;">📥 Descargar Mapa Offline (Campo sin Internet)</h6>
+                <h6 class="fw-bold mb-0" style="color:#133c2e;">📥 Guardar Todo el Visor Offline (Navegador)</h6>
                 <button type="button" class="btn btn-sm btn-light py-0 px-2" id="btn-close-offline">✕</button>
             </div>
-            <p class="small text-muted mb-2" style="font-size:0.78rem;">
-                Elige cómo deseas llevar el mapa a campo sin conexión a internet:
-            </p>
-            <div class="border rounded p-2 mb-2 bg-light">
-                <div class="fw-semibold small mb-1" style="color:#133c2e;">1️⃣ Paquete KMZ Completo para Celular / GPS</div>
-                <div class="text-muted mb-2" style="font-size:0.74rem;">
-                    Incluye los 10 campamentos, 123 conglomerados (con recomendaciones), 122 PCs, 123 rutas, circuito troncal, casetas y núcleos agrarios. Ábrelo offline en <b>Google Earth, Organic Maps, Avenza, Locus o AlpineQuest</b>.
-                </div>
-                <a href="data/Mapa_Offline_INFyS_2026_EdoMex.kmz" download="Mapa_Offline_INFyS_2026_EdoMex.kmz"
-                    class="btn btn-sm btn-success w-100 fw-semibold">📦 Descargar Mapa_Offline_INFyS_2026_EdoMex.kmz</a>
-            </div>
             <div class="border rounded p-2 bg-light">
-                <div class="fw-semibold small mb-1" style="color:#133c2e;">2️⃣ Guardar Geoportal + Mapa Base en este Navegador</div>
-                <div class="text-muted mb-2" style="font-size:0.74rem;">
-                    Guarda en caché todas las capas vectoriales y las imágenes del mapa base de la zona actualmente visible en pantalla (zoom actual + 2 niveles de detalle).
+                <div class="fw-semibold small mb-1" style="color:#133c2e;">📡 Descarga completa del Geoportal + Mapa Base hasta Zoom Máximo</div>
+                <div class="text-muted mb-2" style="font-size:0.75rem; line-height:1.35;">
+                    Guarda en este navegador <b>todo el visor</b> (interfaz, las 7 capas vectoriales y buscador) más los mosaicos del mapa base activo:
+                    <ul class="mb-1 ps-3 mt-1">
+                        <li><b>Zoom 8–12:</b> Vista general completa de todo el Estado de México.</li>
+                        <li><b>Zoom 13–15:</b> Corredor completo de las 123 rutas y el Circuito Troncal.</li>
+                        <li><b>Zoom 16–18 (Máximo):</b> Detalle satelital máximo en los 123 conglomerados, 122 PCs y 10 campamentos.</li>
+                    </ul>
                 </div>
-                <button type="button" id="btn-cache-tiles" class="btn btn-sm btn-primary w-100 fw-semibold">
-                    📡 Guardar zona visible en caché offline
-                </button>
+                <div class="mb-2">
+                    <label for="offline-max-zoom" class="form-label small fw-semibold mb-1" style="font-size:0.74rem;">Nivel de detalle máximo a descargar:</label>
+                    <select id="offline-max-zoom" class="form-select form-select-sm" style="font-size:0.76rem;">
+                        <option value="18" selected>Zoom 18 — Máximo detalle (Todo el visor + alta resolución)</option>
+                        <option value="17">Zoom 17 — Muy alto detalle (más rápido)</option>
+                        <option value="16">Zoom 16 — Alto detalle (ligero)</option>
+                    </select>
+                </div>
+                <div class="d-flex gap-1">
+                    <button type="button" id="btn-cache-tiles" class="btn btn-sm btn-success flex-grow-1 fw-semibold">
+                        📥 Descargar Todo el Visor Offline
+                    </button>
+                    <button type="button" id="btn-stop-cache" class="btn btn-sm btn-outline-danger fw-semibold" style="display:none;">
+                        ⏹️ Detener
+                    </button>
+                    <button type="button" id="btn-clear-cache" class="btn btn-sm btn-outline-secondary" title="Limpiar caché offline">
+                        🗑️
+                    </button>
+                </div>
                 <div id="offline-progress-wrap" class="mt-2" style="display:none;">
-                    <div class="progress" style="height:14px;">
-                        <div id="offline-progress-bar" class="progress-bar progress-bar-striped progress-bar-animated bg-success" style="width:0%;font-size:0.68rem;">0%</div>
+                    <div class="progress" style="height:16px;">
+                        <div id="offline-progress-bar"
+                            class="progress-bar progress-bar-striped progress-bar-animated bg-success"
+                            style="width:0%;font-size:0.70rem;">0%</div>
                     </div>
                     <div id="offline-status-msg" class="small text-muted mt-1" style="font-size:0.72rem;"></div>
                 </div>
@@ -234,7 +256,7 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
     <script src="https://unpkg.com/shpjs@latest/dist/shp.js"></script>
-    <script src="js/app.js?v=11"></script>
+    <script src="js/app.js?v=12"></script>
 </body>
 
 </html>

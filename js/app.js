@@ -241,13 +241,13 @@
     let campCoordsByName = {};
 
     const OVERLAY_DEFS = [
-        { key: 'conglomerados', label: '▲ Conglomerados por Zona (123)',    url: 'data/conglomerados.geojson',    visible: true },
-        { key: 'campamentos',   label: '⛺ Campamentos (por Lugar) (10)',   url: 'data/campamentos.geojson',      visible: true },
-        { key: 'rutas_unidas',  label: '🛣️ Carreteras y Rutas a CGL (123)', url: 'data/rutas_unidas.geojson',     visible: true },
-        { key: 'troncal',       label: '🔴 Circuito Troncal (715.8 km)',    url: 'data/circuito_troncal.geojson', visible: true },
-        { key: 'puntos_control',label: '📍 Puntos de Control + StreetView (122)', url: 'data/puntos_control.geojson', visible: false },
-        { key: 'casetas',       label: '💲 Casetas de Peaje 2025 (37)',     url: 'data/casetas_2025.geojson',     visible: false },
-        { key: 'nucleos',       label: '🟩 Núcleos Agrarios (48)',          url: 'data/nucleos_agrarios.geojson', visible: false },
+        { key: 'conglomerados', label: '▲ Conglomerados por Zona (123)', url: 'data/conglomerados.geojson', visible: true },
+        { key: 'campamentos', label: '⛺ Campamentos (por Lugar) (10)', url: 'data/campamentos.geojson', visible: true },
+        { key: 'rutas_unidas', label: '🛣️ Carreteras y Rutas a CGL (123)', url: 'data/rutas_unidas.geojson', visible: true },
+        { key: 'troncal', label: '🔴 Circuito Troncal (715.8 km)', url: 'data/circuito_troncal.geojson', visible: true },
+        { key: 'puntos_control', label: '📍 Puntos de Control + StreetView (122)', url: 'data/puntos_control.geojson', visible: false },
+        { key: 'casetas', label: '💲 Casetas de Peaje 2025 (37)', url: 'data/casetas_2025.geojson', visible: false },
+        { key: 'nucleos', label: '🟩 Núcleos Agrarios (48)', url: 'data/nucleos_agrarios.geojson', visible: false },
     ];
 
     function buildLayer(key, gj) {
@@ -267,14 +267,14 @@
                         highlightClusterRoute(p.ID_CGL);
                         const cglLat = p.Y_CGL;
                         const cglLon = p.X_CGL;
-                        const hasPc  = (p.Y_PC && p.Y_PC !== 0 && p.X_PC && p.X_PC !== 0);
-                        const pcLat  = hasPc ? p.Y_PC : cglLat;
-                        const pcLon  = hasPc ? p.X_PC : cglLon;
+                        const hasPc = (p.Y_PC && p.Y_PC !== 0 && p.X_PC && p.X_PC !== 0);
+                        const pcLat = hasPc ? p.Y_PC : cglLat;
+                        const pcLon = hasPc ? p.X_PC : cglLon;
                         const campCoord = ZONA_CAMP_COORDS[p.ZONA] || BASE_ORIGIN;
                         const campLabel = ZONA_SHORT_NAMES[p.ZONA] || p.CAMPAMENTO;
-                        const gmCgl  = `https://www.google.com/maps/dir/?api=1&origin=${campCoord.lat},${campCoord.lon}&destination=${cglLat},${cglLon}&travelmode=driving`;
-                        const gmPc   = `https://www.google.com/maps/dir/?api=1&origin=${campCoord.lat},${campCoord.lon}&destination=${pcLat},${pcLon}&travelmode=driving`;
-                        const svUrl  = streetViewUrl(pcLat, pcLon);
+                        const gmCgl = `https://www.google.com/maps/dir/?api=1&origin=${campCoord.lat},${campCoord.lon}&destination=${cglLat},${cglLon}&travelmode=driving`;
+                        const gmPc = `https://www.google.com/maps/dir/?api=1&origin=${campCoord.lat},${campCoord.lon}&destination=${pcLat},${pcLon}&travelmode=driving`;
+                        const svUrl = streetViewUrl(pcLat, pcLon);
                         const datHtml = (p.DATUM_PC && p.DATUM_PC.includes('NAD27'))
                             ? `<span class="badge-nad">${p.DATUM_PC} (¡revisar!)</span>`
                             : (p.DATUM_PC || 'N/D');
@@ -727,16 +727,20 @@
 
     // Service Worker & Modo Mapa Offline (caché de capas + tiles de la zona visible)
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js').catch(() => { });
     }
 
     const offlineModal = document.getElementById('offline-modal');
     const btnOpenOffline = document.getElementById('btn-open-offline');
     const btnCloseOffline = document.getElementById('btn-close-offline');
     const btnCacheTiles = document.getElementById('btn-cache-tiles');
+    const btnStopCache = document.getElementById('btn-stop-cache');
+    const btnClearCache = document.getElementById('btn-clear-cache');
+    const selMaxZoom = document.getElementById('offline-max-zoom');
     const offlineProgWrap = document.getElementById('offline-progress-wrap');
     const offlineProgBar = document.getElementById('offline-progress-bar');
     const offlineStatusMsg = document.getElementById('offline-status-msg');
+    let cancelOfflineDownload = false;
 
     if (btnOpenOffline && offlineModal) {
         btnOpenOffline.addEventListener('click', () => { offlineModal.style.display = 'flex'; });
@@ -749,6 +753,23 @@
             if (e.target === offlineModal) offlineModal.style.display = 'none';
         });
     }
+    if (btnStopCache) {
+        btnStopCache.addEventListener('click', () => {
+            cancelOfflineDownload = true;
+            offlineStatusMsg.textContent = 'Deteniendo descarga offline...';
+        });
+    }
+    if (btnClearCache) {
+        btnClearCache.addEventListener('click', async () => {
+            if (!('caches' in window)) return;
+            await caches.delete('infys2026-tiles-v2');
+            await caches.delete('infys2026-tiles-v1');
+            offlineProgWrap.style.display = 'block';
+            offlineProgBar.style.width = '0%';
+            offlineProgBar.textContent = '0%';
+            offlineStatusMsg.textContent = '🗑️ Caché de mosaicos offline eliminado.';
+        });
+    }
 
     function lon2tile(lon, z) { return Math.floor((lon + 180) / 360 * Math.pow(2, z)); }
     function lat2tile(lat, z) {
@@ -756,83 +777,159 @@
         return Math.floor((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2 * Math.pow(2, z));
     }
 
+    function collectLineCoords(geom, out) {
+        if (!geom || !geom.coordinates) return;
+        if (geom.type === 'LineString') {
+            geom.coordinates.forEach(c => out.push(c));
+        } else if (geom.type === 'MultiLineString') {
+            geom.coordinates.forEach(ls => ls.forEach(c => out.push(c)));
+        }
+    }
+
+    function buildFullVisorTileList(maxZoom, template) {
+        const tileSet = new Set();
+        const addTile = (z, x, y) => tileSet.add(`${z}/${x}/${y}`);
+
+        // 1. Zoom 8..12: Cobertura completa de todo el Estado de México (todos los 10 campamentos y 123 CGL)
+        let minLat = 18.45, maxLat = 19.70, minLon = -100.55, maxLon = -98.60;
+        if (overlayGroups.conglomerados && overlayGroups.conglomerados.getBounds().isValid()) {
+            const b = overlayGroups.conglomerados.getBounds().pad(0.08);
+            minLat = b.getSouth(); maxLat = b.getNorth();
+            minLon = b.getWest();  maxLon = b.getEast();
+        }
+        for (let z = 8; z <= Math.min(12, maxZoom); z++) {
+            const xMin = lon2tile(minLon, z), xMax = lon2tile(maxLon, z);
+            const yMin = lat2tile(maxLat, z), yMax = lat2tile(minLat, z);
+            for (let x = xMin; x <= xMax; x++) {
+                for (let y = yMin; y <= yMax; y++) addTile(z, x, y);
+            }
+        }
+
+        // 2. Zoom 13..15: Corredor completo de las 123 rutas y el Circuito Troncal
+        const routePts = [];
+        ['rutas_unidas', 'troncal'].forEach(k => {
+            const gj = rawData[k];
+            if (!gj || !gj.features) return;
+            gj.features.forEach(f => collectLineCoords(f.geometry, routePts));
+        });
+        for (let z = 13; z <= Math.min(15, maxZoom); z++) {
+            const step = z === 13 ? 8 : (z === 14 ? 5 : 3);
+            for (let i = 0; i < routePts.length; i += step) {
+                const [lon, lat] = routePts[i];
+                const tx = lon2tile(lon, z), ty = lat2tile(lat, z);
+                addTile(z, tx, ty);
+            }
+        }
+
+        // 3. Zoom 16..maxZoom (hasta 18): Máximo detalle satelital alrededor de los 123 CGL, 122 PC y 10 Campamentos
+        const targetPts = [];
+        ['conglomerados', 'campamentos', 'puntos_control'].forEach(k => {
+            const gj = rawData[k];
+            if (!gj || !gj.features) return;
+            gj.features.forEach(f => {
+                if (f.geometry && f.geometry.type === 'Point') {
+                    targetPts.push(f.geometry.coordinates);
+                }
+            });
+        });
+        for (let z = 16; z <= maxZoom; z++) {
+            const pad = z <= 16 ? 1 : 0;
+            targetPts.forEach(([lon, lat]) => {
+                const tx = lon2tile(lon, z), ty = lat2tile(lat, z);
+                for (let dx = -pad; dx <= pad; dx++) {
+                    for (let dy = -pad; dy <= pad; dy++) {
+                        addTile(z, tx + dx, ty + dy);
+                    }
+                }
+            });
+        }
+
+        return Array.from(tileSet).map(key => {
+            const [z, x, y] = key.split('/');
+            return {
+                z: Number(z),
+                url: template
+                    .replace('{s}', 'a')
+                    .replace('{z}', z)
+                    .replace('{x}', x)
+                    .replace('{y}', y)
+                    .replace('{r}', '')
+            };
+        });
+    }
+
     if (btnCacheTiles) {
         btnCacheTiles.addEventListener('click', async () => {
             if (!('caches' in window)) {
                 offlineProgWrap.style.display = 'block';
-                offlineStatusMsg.textContent = 'Tu navegador no soporta Cache Storage; usa la opción 1 (paquete KMZ).';
+                offlineStatusMsg.textContent = 'Tu navegador no soporta Cache Storage offline.';
                 return;
             }
+            cancelOfflineDownload = false;
             btnCacheTiles.disabled = true;
+            if (btnStopCache) btnStopCache.style.display = 'inline-block';
             offlineProgWrap.style.display = 'block';
-            offlineProgBar.style.width = '5%';
-            offlineProgBar.textContent = '5%';
-            offlineStatusMsg.textContent = 'Guardando capas vectoriales y calculando tiles de la vista actual...';
+            offlineProgBar.classList.add('progress-bar-animated');
+            offlineProgBar.style.width = '2%';
+            offlineProgBar.textContent = '2%';
+            offlineStatusMsg.textContent = 'Guardando interfaz, librerías y las 7 capas vectoriales...';
 
             try {
-                const appCache = await caches.open('infys2026-app-v11');
+                const appCache = await caches.open('infys2026-app-v12');
                 const coreUrls = [
-                    './', './index.html', './css/style.css?v=3', './js/app.js?v=11',
+                    './', './index.html', './css/style.css?v=3', './js/app.js?v=12',
                     './data/conglomerados.geojson', './data/campamentos.geojson',
                     './data/rutas_unidas.geojson', './data/circuito_troncal.geojson',
                     './data/puntos_control.geojson', './data/casetas_2025.geojson',
-                    './data/nucleos_agrarios.geojson', './data/search_index.json'
+                    './data/nucleos_agrarios.geojson', './data/search_index.json',
+                    'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css',
+                    'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
+                    'https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css',
+                    'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
+                    'https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js',
+                    'https://unpkg.com/shpjs@latest/dist/shp.js'
                 ];
-                await Promise.all(coreUrls.map(u => appCache.add(u).catch(() => {})));
+                await Promise.all(coreUrls.map(u => appCache.add(u).catch(() => { })));
 
-                const bounds = map.getBounds();
-                const z0 = Math.max(8, Math.min(15, map.getZoom()));
-                const zMax = Math.min(16, z0 + 2);
+                const maxZoom = Number(selMaxZoom ? selMaxZoom.value : 18);
                 const template = baseLayers[currentBaseKey].layer._url;
-                const urls = [];
-                const MAX_TILES = 220;
+                const tiles = buildFullVisorTileList(maxZoom, template);
 
-                for (let z = z0; z <= zMax; z++) {
-                    const xMin = lon2tile(bounds.getWest(), z);
-                    const xMax = lon2tile(bounds.getEast(), z);
-                    const yMin = lat2tile(bounds.getNorth(), z);
-                    const yMax = lat2tile(bounds.getSouth(), z);
-                    for (let x = xMin; x <= xMax; x++) {
-                        for (let y = yMin; y <= yMax; y++) {
-                            if (urls.length >= MAX_TILES) break;
-                            const u = template
-                                .replace('{s}', 'a')
-                                .replace('{z}', z)
-                                .replace('{x}', x)
-                                .replace('{y}', y)
-                                .replace('{r}', '');
-                            urls.push(u);
-                        }
-                        if (urls.length >= MAX_TILES) break;
-                    }
-                    if (urls.length >= MAX_TILES) break;
-                }
-
-                const tileCache = await caches.open('infys2026-tiles-v1');
+                const tileCache = await caches.open('infys2026-tiles-v2');
                 let done = 0;
-                const BATCH = 12;
-                for (let i = 0; i < urls.length; i += BATCH) {
-                    const slice = urls.slice(i, i + BATCH);
-                    await Promise.all(slice.map(async (u) => {
+                const BATCH = 16;
+                for (let i = 0; i < tiles.length; i += BATCH) {
+                    if (cancelOfflineDownload) break;
+                    const slice = tiles.slice(i, i + BATCH);
+                    const curZ = slice[0] ? slice[0].z : maxZoom;
+                    await Promise.all(slice.map(async (item) => {
                         try {
-                            const req = new Request(u, { mode: 'no-cors' });
-                            const resp = await fetch(req);
-                            if (resp) await tileCache.put(u, resp);
-                        } catch (_) {}
+                            const existing = await tileCache.match(item.url);
+                            if (!existing) {
+                                const req = new Request(item.url, { mode: 'no-cors' });
+                                const resp = await fetch(req);
+                                if (resp) await tileCache.put(item.url, resp);
+                            }
+                        } catch (_) { }
                         done++;
                     }));
-                    const pct = Math.min(100, Math.round((done / Math.max(1, urls.length)) * 100));
+                    const pct = Math.min(100, Math.round((done / Math.max(1, tiles.length)) * 100));
                     offlineProgBar.style.width = `${pct}%`;
                     offlineProgBar.textContent = `${pct}%`;
-                    offlineStatusMsg.textContent = `Descargando mapa base offline: ${done} / ${urls.length} mosaicos...`;
+                    offlineStatusMsg.textContent = `Zoom ${curZ}/${maxZoom} — Guardados ${done.toLocaleString()} de ${tiles.length.toLocaleString()} mosaicos (${baseLayers[currentBaseKey].label})...`;
                 }
 
                 offlineProgBar.classList.remove('progress-bar-animated');
-                offlineStatusMsg.innerHTML = `✅ <b>Listo para uso offline:</b> 7 capas vectoriales + ${done} mosaicos del mapa base (${baseLayers[currentBaseKey].label}) guardados en este navegador.`;
+                if (cancelOfflineDownload) {
+                    offlineStatusMsg.innerHTML = `⏹️ Descarga pausada: <b>${done.toLocaleString()}</b> mosaicos guardados en caché (puedes reanudar sin volver a bajar los ya guardados).`;
+                } else {
+                    offlineStatusMsg.innerHTML = `✅ <b>Todo el visor listo offline (Zoom 8–${maxZoom}):</b> 7 capas vectoriales + ${done.toLocaleString()} mosaicos (${baseLayers[currentBaseKey].label}) guardados en este navegador.`;
+                }
             } catch (err) {
                 offlineStatusMsg.textContent = `Error al guardar caché offline: ${err.message}`;
             } finally {
                 btnCacheTiles.disabled = false;
+                if (btnStopCache) btnStopCache.style.display = 'none';
             }
         });
     }
