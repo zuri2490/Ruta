@@ -1,8 +1,10 @@
 // Geoportal Planeación INFyS 2026 — Estado de México
 (function () {
-    // Control de acceso por contraseña (SHA-256)
-    const PASS_HASH = '98218a815b2a710964c5f4c88d7898653ee8d7b2e47b4b1ae96942b20ad8eaea';
-    const AUTH_KEY = 'infys2026_edomex_auth_v2';
+    // Control de acceso por contraseña (SHA-256) con vencimiento de 8 días
+    const PASS_TEMP_HASH = '98218a815b2a710964c5f4c88d7898653ee8d7b2e47b4b1ae96942b20ad8eaea'; // Vigente 8 días
+    const PASS_NEW_HASH = 'af8c71b4267bdb512bcadb7fec8710c2c036fce083b497729d4460a488f614b6';  // Nueva contraseña al vencer
+    const EXPIRY_TS = new Date('2026-12-09T11:59:30-06:00').getTime(); // 8 días desde 1 dic 2026 11:59:30
+    const AUTH_KEY = 'infys2026_edomex_auth_v3';
     const loginOverlay = document.getElementById('login-overlay');
     const loginForm = document.getElementById('login-form');
     const loginInput = document.getElementById('login-pass');
@@ -13,27 +15,81 @@
             const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
             return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
         }
-        return str === 'INFYS@2026' ? PASS_HASH : '';
+        return '';
     }
 
-    if (sessionStorage.getItem(AUTH_KEY) === '1' && loginOverlay) {
-        loginOverlay.style.display = 'none';
+    function isExpired() {
+        return Date.now() >= EXPIRY_TS;
     }
+
+    const savedAuth = sessionStorage.getItem(AUTH_KEY);
+    if (loginOverlay && (savedAuth === 'master' || (savedAuth === 'temp' && !isExpired()))) {
+        loginOverlay.style.display = 'none';
+    } else if (savedAuth === 'temp' && isExpired()) {
+        sessionStorage.removeItem(AUTH_KEY);
+    }
+
     if (loginForm) {
         loginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const val = (loginInput.value || '').trim();
             const h = await sha256Hex(val);
-            if (h === PASS_HASH) {
-                sessionStorage.setItem(AUTH_KEY, '1');
+            if (h === PASS_NEW_HASH) {
+                sessionStorage.setItem(AUTH_KEY, 'master');
                 loginOverlay.style.display = 'none';
+                loginError.style.display = 'none';
                 setTimeout(() => map.invalidateSize(), 100);
+            } else if (h === PASS_TEMP_HASH) {
+                if (!isExpired()) {
+                    sessionStorage.setItem(AUTH_KEY, 'temp');
+                    loginOverlay.style.display = 'none';
+                    loginError.style.display = 'none';
+                    setTimeout(() => map.invalidateSize(), 100);
+                } else {
+                    loginError.textContent = '⏳ La contraseña temporal de 8 días venció. Ingresa la nueva contraseña o contacta a jhonson2490@gmail.com.';
+                    loginError.style.display = 'block';
+                    loginInput.select();
+                }
             } else {
+                loginError.textContent = 'Contraseña incorrecta. Intenta de nuevo.';
                 loginError.style.display = 'block';
                 loginInput.select();
             }
         });
     }
+
+    // Contador regresivo en vivo (en Herramientas GIS de Campo)
+    function updateAccessCountdown() {
+        const box = document.getElementById('access-countdown-box');
+        const timerEl = document.getElementById('access-countdown-timer');
+        const subEl = document.getElementById('access-countdown-sub');
+        if (!timerEl) return;
+        const diff = EXPIRY_TS - Date.now();
+        if (diff <= 0) {
+            timerEl.textContent = '🔒 Acceso temporal vencido';
+            timerEl.style.color = '#991b1b';
+            if (box) { box.style.background = '#fef2f2'; box.style.borderColor = '#fca5a5'; }
+            if (subEl) subEl.textContent = 'Se requiere nueva contraseña (jhonson2490@gmail.com)';
+            if (sessionStorage.getItem(AUTH_KEY) === 'temp' && loginOverlay) {
+                sessionStorage.removeItem(AUTH_KEY);
+                loginOverlay.style.display = 'flex';
+            }
+            return;
+        }
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        const pad = n => String(n).padStart(2, '0');
+        timerEl.textContent = `${d}d ${pad(h)}h ${pad(m)}m ${pad(s)}s`;
+        if (d === 0 && box) {
+            box.style.background = '#fffbeb';
+            box.style.borderColor = '#fcd34d';
+            timerEl.style.color = '#92400e';
+        }
+    }
+    updateAccessCountdown();
+    setInterval(updateAccessCountdown, 1000);
 
     const BASE_ORIGIN = { lat: 19.54916, lon: -100.11777 }; // El Depósito, San José del Rincón
 
@@ -875,9 +931,9 @@
             offlineStatusMsg.textContent = 'Guardando interfaz, librerías y las 7 capas vectoriales...';
 
             try {
-                const appCache = await caches.open('infys2026-app-v14');
+                const appCache = await caches.open('infys2026-app-v15');
                 const coreUrls = [
-                    './', './index.html', './css/style.css?v=3', './js/app.js?v=14',
+                    './', './index.html', './css/style.css?v=3', './js/app.js?v=15',
                     './data/conglomerados.geojson', './data/campamentos.geojson',
                     './data/rutas_unidas.geojson', './data/circuito_troncal.geojson',
                     './data/puntos_control.geojson', './data/casetas_2025.geojson',
