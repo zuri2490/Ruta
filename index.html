@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css">
-    <link rel="stylesheet" href="css/style.css?v=2">
+    <link rel="stylesheet" href="css/style.css?v=3">
 </head>
 
 <body>
@@ -36,11 +36,11 @@
         <div class="container-fluid d-flex align-items-center justify-content-between">
             <div class="d-flex align-items-center gap-2">
                 <button class="btn btn-sm btn-outline-light d-md-none" id="btn-toggle-sidebar" title="Menú">☰</button>
-                <span class="navbar-brand mb-0 fw-bold">🌲 Geoportal Planeación INFyS 2026 — Estado de México</span>
+                <span class="navbar-brand mb-0 fw-bold" style="font-size:0.95rem;">🌲 Geoportal Planeación INFyS 2026 — Estado de México <span class="fw-normal opacity-75" style="font-size:0.82rem;">(jhonson2490@gmail.com para soporte)</span></span>
             </div>
             <div class="d-flex align-items-center gap-2">
-                <span class="text-light small d-none d-lg-inline">Base: El Depósito, San José del Rincón | RNC 2025 +
-                    ORS + Terracerías</span>
+                <button type="button" id="btn-open-offline"
+                    class="btn btn-sm btn-outline-light fw-semibold py-0 px-2" style="font-size:0.78rem;">📥 Mapa Offline</button>
                 <a href="data/Planeacion_INFyS_2026_EdoMex_RNC2025.xlsx" download
                     class="btn btn-sm btn-warning fw-semibold py-0 px-2" style="font-size:0.78rem;">📊 Descargar
                     Excel</a>
@@ -61,20 +61,20 @@
                 <div class="card-body p-2">
                     <div class="kpi-grid">
                         <div class="kpi-box">
-                            <div class="kpi-val">9,946 km</div>
-                            <div class="kpi-lbl">Unido + Troncal (I/V)</div>
+                            <div class="kpi-val">7,967 km</div>
+                            <div class="kpi-lbl">10 Camp. + Troncal (I/V)</div>
                         </div>
                         <div class="kpi-box">
-                            <div class="kpi-val">1,243 L</div>
+                            <div class="kpi-val">996 L</div>
                             <div class="kpi-lbl">Combustible (8 km/L)</div>
                         </div>
                         <div class="kpi-box">
-                            <div class="kpi-val">$30,461</div>
-                            <div class="kpi-lbl">Gasolina + $2,114 Peaje</div>
+                            <div class="kpi-val">$24,400</div>
+                            <div class="kpi-lbl">Gasolina + $1,464 Peaje</div>
                         </div>
                         <div class="kpi-box kpi-save">
-                            <div class="kpi-val">-78%</div>
-                            <div class="kpi-lbl">Ahorro con 8 Camp.</div>
+                            <div class="kpi-val">-80%</div>
+                            <div class="kpi-lbl">Ahorro con 10 Camp.</div>
                         </div>
                     </div>
                 </div>
@@ -88,13 +88,6 @@
                     <input id="search-input" type="text" class="form-control form-control-sm"
                         placeholder="Ej: 64644, Amatepec, Temascaltepec, Jalpa..." autocomplete="off">
                     <div id="autocomplete" class="autocomplete-list"></div>
-                    <div class="mt-2 d-flex align-items-center gap-1 flex-wrap">
-                        <span class="small fw-semibold text-muted" style="font-size:0.73rem;">Brigada:</span>
-                        <button class="btn btn-xs btn-success btn-brig active" data-brig="ALL">Todas (123)</button>
-                        <button class="btn btn-xs btn-outline-primary btn-brig" data-brig="Brigada 1">B1 (42)</button>
-                        <button class="btn btn-xs btn-outline-warning btn-brig" data-brig="Brigada 2">B2 (38)</button>
-                        <button class="btn btn-xs btn-outline-success btn-brig" data-brig="Brigada 3">B3 (43)</button>
-                    </div>
                 </div>
             </section>
 
@@ -109,26 +102,22 @@
                 <div class="card-header text-white py-1 px-2 header-light">🎨 Simbología de Zonas y Rutas</div>
                 <div class="card-body p-2 small" style="font-size:0.75rem;">
                     <div class="mb-1 fw-semibold text-muted">Carreteras y Rutas:</div>
-                    <div class="legend-row"><span class="line-swatch" style="background:#dc2626;"></span> Carretera
-                        INEGI RNC 2025 (123)</div>
-                    <div class="legend-row"><span class="line-swatch dashed" style="border-color:#991b1b;"></span>
-                        Complemento ORS / OSM (306)</div>
-                    <div class="legend-row"><span class="line-swatch dashed" style="border-color:#f97316;"></span>
-                        Terracería Digitalizada (29)</div>
-                    <div class="legend-row"><span class="line-swatch" style="background:#7e22ce; height:4px;"></span>
-                        Circuito Troncal (751.9 km)</div>
+                    <div class="legend-row"><span class="line-swatch" style="background:#dc2626;"></span> Carretera / Rutas a CGL (123)</div>
+                    <div class="legend-row"><span class="line-swatch" style="background:#7f1d1d; height:5px;"></span> Circuito Troncal (715.8 km)</div>
+                    <div class="legend-row mt-1"><span style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#fde047;color:#111;border:1px solid #111;font-size:10px;font-weight:900;margin-right:6px;">!</span> Conglomerado Especial (31)</div>
                     <hr class="my-1">
-                    <div class="mb-1 fw-semibold text-muted">▲ Conglomerados por Zona / Campamento:</div>
+                    <div class="mb-1 fw-semibold text-muted">▲ Conglomerados por Zona / Campamento (10):</div>
                     <div class="zona-legend-grid">
                         <span><b style="color:#e11d48;">▲</b> Z0 El Depósito</span>
                         <span><b style="color:#2563eb;">▲</b> Z1 Valle de Bravo</span>
                         <span><b style="color:#059669;">▲</b> Z2 Temascaltepec</span>
-                        <span><b style="color:#d97706;">▲</b> Z3 Luvianos</span>
+                        <span><b style="color:#d97706;">▲</b> Z3 Villa Luvianos</span>
                         <span><b style="color:#7c3aed;">▲</b> Z4 Tejupilco</span>
                         <span><b style="color:#0891b2;">▲</b> Z5 Amatepec</span>
                         <span><b style="color:#ea580c;">▲</b> Z6 Sultepec</span>
-                        <span><b style="color:#65a30d;">▲</b> Z7 Tenancingo</span>
-                        <span><b style="color:#db2777;">▲</b> Z8 Amecameca</span>
+                        <span><b style="color:#14b8a6;">▲</b> Z7 Coatepec Harinas</span>
+                        <span><b style="color:#65a30d;">▲</b> Z8 Tenancingo</span>
+                        <span><b style="color:#db2777;">▲</b> Z9 Amecameca</span>
                     </div>
                 </div>
             </section>
@@ -206,10 +195,46 @@
         </div>
     </div>
 
+    <!-- Modal Descargar Mapa Offline -->
+    <div id="offline-modal" class="login-overlay" style="display:none; z-index:9990;">
+        <div class="login-card" style="max-width:440px;">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="fw-bold mb-0" style="color:#133c2e;">📥 Descargar Mapa Offline (Campo sin Internet)</h6>
+                <button type="button" class="btn btn-sm btn-light py-0 px-2" id="btn-close-offline">✕</button>
+            </div>
+            <p class="small text-muted mb-2" style="font-size:0.78rem;">
+                Elige cómo deseas llevar el mapa a campo sin conexión a internet:
+            </p>
+            <div class="border rounded p-2 mb-2 bg-light">
+                <div class="fw-semibold small mb-1" style="color:#133c2e;">1️⃣ Paquete KMZ Completo para Celular / GPS</div>
+                <div class="text-muted mb-2" style="font-size:0.74rem;">
+                    Incluye los 10 campamentos, 123 conglomerados (con recomendaciones), 122 PCs, 123 rutas, circuito troncal, casetas y núcleos agrarios. Ábrelo offline en <b>Google Earth, Organic Maps, Avenza, Locus o AlpineQuest</b>.
+                </div>
+                <a href="data/Mapa_Offline_INFyS_2026_EdoMex.kmz" download="Mapa_Offline_INFyS_2026_EdoMex.kmz"
+                    class="btn btn-sm btn-success w-100 fw-semibold">📦 Descargar Mapa_Offline_INFyS_2026_EdoMex.kmz</a>
+            </div>
+            <div class="border rounded p-2 bg-light">
+                <div class="fw-semibold small mb-1" style="color:#133c2e;">2️⃣ Guardar Geoportal + Mapa Base en este Navegador</div>
+                <div class="text-muted mb-2" style="font-size:0.74rem;">
+                    Guarda en caché todas las capas vectoriales y las imágenes del mapa base de la zona actualmente visible en pantalla (zoom actual + 2 niveles de detalle).
+                </div>
+                <button type="button" id="btn-cache-tiles" class="btn btn-sm btn-primary w-100 fw-semibold">
+                    📡 Guardar zona visible en caché offline
+                </button>
+                <div id="offline-progress-wrap" class="mt-2" style="display:none;">
+                    <div class="progress" style="height:14px;">
+                        <div id="offline-progress-bar" class="progress-bar progress-bar-striped progress-bar-animated bg-success" style="width:0%;font-size:0.68rem;">0%</div>
+                    </div>
+                    <div id="offline-status-msg" class="small text-muted mt-1" style="font-size:0.72rem;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
     <script src="https://unpkg.com/shpjs@latest/dist/shp.js"></script>
-    <script src="js/app.js?v=10"></script>
+    <script src="js/app.js?v=11"></script>
 </body>
 
 </html>

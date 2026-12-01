@@ -238,30 +238,21 @@
 
     const rawData = {};
     const overlayGroups = {};
-    let activeBrigada = 'ALL';
     let campCoordsByName = {};
 
     const OVERLAY_DEFS = [
-        { key: 'conglomerados', label: '▲ Conglomerados por Zona (123)',   url: 'data/conglomerados.geojson',    zip: 'data/descargas_shp/00_Maestro_INFyS_2026_EdoMex.zip', visible: true },
-        { key: 'campamentos',   label: '⛺ Campamentos (por Lugar) (9)',   url: 'data/campamentos.geojson',      zip: 'data/descargas_shp/03_Campamentos_Temporales_EdoMex.zip', visible: true },
-        { key: 'rutas_unidas',  label: '🛣️ Carreteras y Rutas Unidas',     url: 'data/rutas_unidas.geojson',     zip: 'data/descargas_shp/14_Rutas_Unidas_INEGI_ORS.zip', visible: true },
-        { key: 'troncal',       label: '🟣 Circuito Troncal RNC 2025',     url: 'data/circuito_troncal.geojson', zip: 'data/descargas_shp/11_Circuito_Troncal_RNC2025.zip', visible: true },
-        { key: 'puntos_control',label: '📍 Puntos de Control + StreetView',url: 'data/puntos_control.geojson',   zip: 'data/descargas_shp/02_Puntos_Control_Full.zip', visible: false },
-        { key: 'casetas',       label: '💲 Casetas de Peaje 2025 (80)',    url: 'data/casetas_2025.geojson',     zip: 'data/descargas_shp/12_Casetas_En_Rutas_RNC2025.zip', visible: false },
-        { key: 'nucleos',       label: '🟩 Núcleos Agrarios (con etiqueta)',url: 'data/nucleos_agrarios.geojson',zip: 'data/descargas_shp/07_Nucleos_Agrarios_Con_CGL.zip', visible: false },
+        { key: 'conglomerados', label: '▲ Conglomerados por Zona (123)',    url: 'data/conglomerados.geojson',    visible: true },
+        { key: 'campamentos',   label: '⛺ Campamentos (por Lugar) (10)',   url: 'data/campamentos.geojson',      visible: true },
+        { key: 'rutas_unidas',  label: '🛣️ Carreteras y Rutas a CGL (123)', url: 'data/rutas_unidas.geojson',     visible: true },
+        { key: 'troncal',       label: '🔴 Circuito Troncal (715.8 km)',    url: 'data/circuito_troncal.geojson', visible: true },
+        { key: 'puntos_control',label: '📍 Puntos de Control + StreetView (122)', url: 'data/puntos_control.geojson', visible: false },
+        { key: 'casetas',       label: '💲 Casetas de Peaje 2025 (37)',     url: 'data/casetas_2025.geojson',     visible: false },
+        { key: 'nucleos',       label: '🟩 Núcleos Agrarios (48)',          url: 'data/nucleos_agrarios.geojson', visible: false },
     ];
 
     function buildLayer(key, gj) {
-        const filterFn = (feat) => {
-            if (activeBrigada === 'ALL') return true;
-            const b = (feat.properties && feat.properties.BRIGADA) ? String(feat.properties.BRIGADA) : '';
-            if (!b) return true;
-            return b.startsWith(activeBrigada);
-        };
-
         if (key === 'conglomerados') {
             return L.geoJSON(gj, {
-                filter: filterFn,
                 pointToLayer: (feat, latlng) => {
                     const p = feat.properties;
                     return L.marker(latlng, {
@@ -365,22 +356,14 @@
 
         if (key === 'rutas_unidas') {
             return L.geoJSON(gj, {
-                filter: filterFn,
-                style: (feat) => {
-                    const f = feat.properties.FUENTE || '';
-                    if (f === 'TERRACERIA_MANUAL') return { color: '#f97316', weight: 3.5, dashArray: '6,4', opacity: 0.95 };
-                    if (f === 'COMPLEMENTO_ORS')   return { color: '#991b1b', weight: 2.8, dashArray: '4,3', opacity: 0.90 };
-                    // Carreteras principales INEGI en color rojo
-                    return { color: '#dc2626', weight: 2.6, opacity: 0.85 };
-                },
+                style: { color: '#dc2626', weight: 2.6, opacity: 0.85 },
                 onEachFeature: (feat, lyr) => {
                     const p = feat.properties;
                     lyr.on('click', () => {
                         showInfo(`Ruta CGL ${p.ID_CGL}`, `
                             <table class="info-table">
-                                <tr><td>Fuente del tramo</td><td><strong>${p.FUENTE}</strong></td></tr>
-                                <tr><td>Zona / Brigada</td><td>${p.ZONA} — ${p.BRIGADA}</td></tr>
-                                <tr><td>Campamento</td><td>${p.CAMPAMENTO}</td></tr>
+                                <tr><td>Red vial</td><td><strong>${p.FUENTE || 'Carretera INEGI RNC (10 Campamentos)'}</strong></td></tr>
+                                <tr><td>Zona / Campamento</td><td>${p.ZONA} — ${p.CAMPAMENTO}</td></tr>
                                 <tr><td>Municipio</td><td>${p.MUNICIPIO}</td></tr>
                                 <tr><td>Longitud (ida / I-V)</td><td>${p.KM_IDA} km / <strong>${p.KM_IV} km</strong></td></tr>
                                 <tr><td>Combustible tramo</td><td>${p.LITROS_IV} L ($${p.COSTO_MXN} MXN)</td></tr>
@@ -392,16 +375,15 @@
 
         if (key === 'troncal') {
             return L.geoJSON(gj, {
-                style: { color: '#7e22ce', weight: 4.5, opacity: 0.82 },
+                style: { color: '#7f1d1d', weight: 5, opacity: 0.95 },
                 onEachFeature: (feat, lyr) => {
-                    lyr.bindPopup('<strong>Circuito Troncal Óptimo RNC 2025</strong><br>751.9 km conectando El Depósito y los 8 campamentos.');
+                    lyr.bindPopup('<strong>Circuito Troncal Óptimo (10 Campamentos)</strong><br>715.8 km conectando El Depósito y los 10 campamentos.');
                 }
             });
         }
 
         if (key === 'puntos_control') {
             return L.geoJSON(gj, {
-                filter: filterFn,
                 pointToLayer: (feat, latlng) => L.circleMarker(latlng, {
                     radius: 5.5,
                     fillColor: (feat.properties.DATUM_PC || '').includes('NAD27') ? '#f59e0b' : '#0284c7',
@@ -634,25 +616,6 @@
 
     initLayers();
 
-    // Brigade Filter Buttons
-    document.querySelectorAll('.btn-brig').forEach(btn => {
-        btn.addEventListener('click', () => {
-            document.querySelectorAll('.btn-brig').forEach(b => b.classList.remove('active', 'btn-success'));
-            btn.classList.add('active');
-            activeBrigada = btn.dataset.brig;
-            ['conglomerados', 'rutas_unidas', 'puntos_control'].forEach(k => {
-                if (!rawData[k]) return;
-                const wasOn = layerCheckboxes[k].checked;
-                if (overlayGroups[k]) map.removeLayer(overlayGroups[k]);
-                overlayGroups[k] = buildLayer(k, rawData[k]);
-                if (wasOn) overlayGroups[k].addTo(map);
-            });
-            if (overlayGroups.conglomerados && overlayGroups.conglomerados.getBounds().isValid()) {
-                map.fitBounds(overlayGroups.conglomerados.getBounds().pad(0.12));
-            }
-        });
-    });
-
     document.getElementById('btn-center-all').addEventListener('click', () => {
         if (overlayGroups.conglomerados && overlayGroups.conglomerados.getBounds().isValid()) {
             map.fitBounds(overlayGroups.conglomerados.getBounds().pad(0.1));
@@ -760,5 +723,117 @@
     const btnToggle = document.getElementById('btn-toggle-sidebar');
     if (btnToggle) {
         btnToggle.addEventListener('click', () => document.getElementById('sidebar').classList.toggle('open'));
+    }
+
+    // Service Worker & Modo Mapa Offline (caché de capas + tiles de la zona visible)
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    const offlineModal = document.getElementById('offline-modal');
+    const btnOpenOffline = document.getElementById('btn-open-offline');
+    const btnCloseOffline = document.getElementById('btn-close-offline');
+    const btnCacheTiles = document.getElementById('btn-cache-tiles');
+    const offlineProgWrap = document.getElementById('offline-progress-wrap');
+    const offlineProgBar = document.getElementById('offline-progress-bar');
+    const offlineStatusMsg = document.getElementById('offline-status-msg');
+
+    if (btnOpenOffline && offlineModal) {
+        btnOpenOffline.addEventListener('click', () => { offlineModal.style.display = 'flex'; });
+    }
+    if (btnCloseOffline && offlineModal) {
+        btnCloseOffline.addEventListener('click', () => { offlineModal.style.display = 'none'; });
+    }
+    if (offlineModal) {
+        offlineModal.addEventListener('click', (e) => {
+            if (e.target === offlineModal) offlineModal.style.display = 'none';
+        });
+    }
+
+    function lon2tile(lon, z) { return Math.floor((lon + 180) / 360 * Math.pow(2, z)); }
+    function lat2tile(lat, z) {
+        const rad = lat * Math.PI / 180;
+        return Math.floor((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2 * Math.pow(2, z));
+    }
+
+    if (btnCacheTiles) {
+        btnCacheTiles.addEventListener('click', async () => {
+            if (!('caches' in window)) {
+                offlineProgWrap.style.display = 'block';
+                offlineStatusMsg.textContent = 'Tu navegador no soporta Cache Storage; usa la opción 1 (paquete KMZ).';
+                return;
+            }
+            btnCacheTiles.disabled = true;
+            offlineProgWrap.style.display = 'block';
+            offlineProgBar.style.width = '5%';
+            offlineProgBar.textContent = '5%';
+            offlineStatusMsg.textContent = 'Guardando capas vectoriales y calculando tiles de la vista actual...';
+
+            try {
+                const appCache = await caches.open('infys2026-app-v11');
+                const coreUrls = [
+                    './', './index.html', './css/style.css?v=3', './js/app.js?v=11',
+                    './data/conglomerados.geojson', './data/campamentos.geojson',
+                    './data/rutas_unidas.geojson', './data/circuito_troncal.geojson',
+                    './data/puntos_control.geojson', './data/casetas_2025.geojson',
+                    './data/nucleos_agrarios.geojson', './data/search_index.json'
+                ];
+                await Promise.all(coreUrls.map(u => appCache.add(u).catch(() => {})));
+
+                const bounds = map.getBounds();
+                const z0 = Math.max(8, Math.min(15, map.getZoom()));
+                const zMax = Math.min(16, z0 + 2);
+                const template = baseLayers[currentBaseKey].layer._url;
+                const urls = [];
+                const MAX_TILES = 220;
+
+                for (let z = z0; z <= zMax; z++) {
+                    const xMin = lon2tile(bounds.getWest(), z);
+                    const xMax = lon2tile(bounds.getEast(), z);
+                    const yMin = lat2tile(bounds.getNorth(), z);
+                    const yMax = lat2tile(bounds.getSouth(), z);
+                    for (let x = xMin; x <= xMax; x++) {
+                        for (let y = yMin; y <= yMax; y++) {
+                            if (urls.length >= MAX_TILES) break;
+                            const u = template
+                                .replace('{s}', 'a')
+                                .replace('{z}', z)
+                                .replace('{x}', x)
+                                .replace('{y}', y)
+                                .replace('{r}', '');
+                            urls.push(u);
+                        }
+                        if (urls.length >= MAX_TILES) break;
+                    }
+                    if (urls.length >= MAX_TILES) break;
+                }
+
+                const tileCache = await caches.open('infys2026-tiles-v1');
+                let done = 0;
+                const BATCH = 12;
+                for (let i = 0; i < urls.length; i += BATCH) {
+                    const slice = urls.slice(i, i + BATCH);
+                    await Promise.all(slice.map(async (u) => {
+                        try {
+                            const req = new Request(u, { mode: 'no-cors' });
+                            const resp = await fetch(req);
+                            if (resp) await tileCache.put(u, resp);
+                        } catch (_) {}
+                        done++;
+                    }));
+                    const pct = Math.min(100, Math.round((done / Math.max(1, urls.length)) * 100));
+                    offlineProgBar.style.width = `${pct}%`;
+                    offlineProgBar.textContent = `${pct}%`;
+                    offlineStatusMsg.textContent = `Descargando mapa base offline: ${done} / ${urls.length} mosaicos...`;
+                }
+
+                offlineProgBar.classList.remove('progress-bar-animated');
+                offlineStatusMsg.innerHTML = `✅ <b>Listo para uso offline:</b> 7 capas vectoriales + ${done} mosaicos del mapa base (${baseLayers[currentBaseKey].label}) guardados en este navegador.`;
+            } catch (err) {
+                offlineStatusMsg.textContent = `Error al guardar caché offline: ${err.message}`;
+            } finally {
+                btnCacheTiles.disabled = false;
+            }
+        });
     }
 })();
