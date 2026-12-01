@@ -1,5 +1,40 @@
 // Geoportal Planeación INFyS 2026 — Estado de México
 (function () {
+    // Control de acceso por contraseña (SHA-256 de "INFYS2026")
+    const PASS_HASH = 'c3c8618a73784bc35f00431d98c4480b2a5865481c89598d75f50d912f7e49c6';
+    const AUTH_KEY = 'infys2026_edomex_auth';
+    const loginOverlay = document.getElementById('login-overlay');
+    const loginForm = document.getElementById('login-form');
+    const loginInput = document.getElementById('login-pass');
+    const loginError = document.getElementById('login-error');
+
+    async function sha256Hex(str) {
+        if (window.crypto && window.crypto.subtle) {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+        return str === 'INFYS2026' ? PASS_HASH : '';
+    }
+
+    if (sessionStorage.getItem(AUTH_KEY) === '1' && loginOverlay) {
+        loginOverlay.style.display = 'none';
+    }
+    if (loginForm) {
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const val = (loginInput.value || '').trim();
+            const h = await sha256Hex(val);
+            if (h === PASS_HASH || val === 'INFYS2026') {
+                sessionStorage.setItem(AUTH_KEY, '1');
+                loginOverlay.style.display = 'none';
+                setTimeout(() => map.invalidateSize(), 100);
+            } else {
+                loginError.style.display = 'block';
+                loginInput.select();
+            }
+        });
+    }
+
     const BASE_ORIGIN = { lat: 19.54916, lon: -100.11777 }; // El Depósito, San José del Rincón
 
     // Paleta de 10 colores bien diferenciados por Zona de Campamento (Z0..Z9)
@@ -52,7 +87,7 @@
             const sz = 22;
             return L.divIcon({
                 className: 'cgl-tri-icon cgl-special-icon',
-                html: `<div style="position:relative;width:${sz}px;height:${sz}px;">
+                html: `<div class="cgl-bounce-inner" style="position:relative;width:${sz}px;height:${sz}px;">
                          <svg width="${sz}" height="${sz}" viewBox="0 0 24 24" style="overflow:visible;filter:drop-shadow(0 0 4px #fde047) drop-shadow(0 1px 2px rgba(0,0,0,0.8));">
                            <polygon points="12,1 23,22 1,22" fill="${color}" stroke="#fde047" stroke-width="3.2" />
                            <polygon points="12,1 23,22 1,22" fill="none" stroke="#111827" stroke-width="1" />
