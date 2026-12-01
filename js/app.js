@@ -1,8 +1,8 @@
 // Geoportal Planeación INFyS 2026 — Estado de México
 (function () {
-    // Control de acceso por contraseña (SHA-256 de "INFYS2026")
-    const PASS_HASH = 'c3c8618a73784bc35f00431d98c4480b2a5865481c89598d75f50d912f7e49c6';
-    const AUTH_KEY = 'infys2026_edomex_auth';
+    // Control de acceso por contraseña (SHA-256)
+    const PASS_HASH = '98218a815b2a710964c5f4c88d7898653ee8d7b2e47b4b1ae96942b20ad8eaea';
+    const AUTH_KEY = 'infys2026_edomex_auth_v2';
     const loginOverlay = document.getElementById('login-overlay');
     const loginForm = document.getElementById('login-form');
     const loginInput = document.getElementById('login-pass');
@@ -13,7 +13,7 @@
             const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
             return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
         }
-        return str === 'INFYS2026' ? PASS_HASH : '';
+        return str === 'INFYS@2026' ? PASS_HASH : '';
     }
 
     if (sessionStorage.getItem(AUTH_KEY) === '1' && loginOverlay) {
@@ -24,7 +24,7 @@
             e.preventDefault();
             const val = (loginInput.value || '').trim();
             const h = await sha256Hex(val);
-            if (h === PASS_HASH || val === 'INFYS2026') {
+            if (h === PASS_HASH) {
                 sessionStorage.setItem(AUTH_KEY, '1');
                 loginOverlay.style.display = 'none';
                 setTimeout(() => map.invalidateSize(), 100);
